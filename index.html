@@ -337,6 +337,13 @@
             </template>
         </table>
     </template>
+
+    <div class="text-center">
+        <button x-bind="getJson" id="json-btn" x-show="laso" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
+            Copy JSON
+        </button>
+    </div>
+
 </div>
 <script type="text/javascript">
     const currentDate = new Date();
@@ -465,7 +472,7 @@
                     this.hour = this.laso.amLich.hour();
                     this.minute = this.laso.amLich.minute();
                 }
-                console.log(this.laso);
+                console.log(JSON.stringify(this.laso));
 
                 const url = new URL(window.location.href);
                 url.searchParams.set('d', this.datetime);
@@ -491,6 +498,17 @@
             bindData: {
                 ['@click']() {
                     this.xem();
+                },
+            },
+            getJson: {
+                ['@click']() {
+                    const json = JSON.stringify(this.laso, (k, v) => v == null ? undefined : v);
+                    navigator.clipboard.writeText(json).then(() => {
+                        const btn = document.getElementById('json-btn');
+                        const original = btn.textContent;
+                        btn.textContent = 'Copied!';
+                        setTimeout(() => btn.textContent = original, 1500);
+                    });
                 },
             }
         }))
