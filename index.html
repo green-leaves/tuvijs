@@ -342,6 +342,9 @@
         <button x-bind="getJson" id="json-btn" x-show="laso" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
             Copy JSON
         </button>
+        <button x-bind="getPrompt" id="prompt-btn" x-show="laso" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
+            Copy Prompt
+        </button>
     </div>
 
 </div>
@@ -505,6 +508,72 @@
                     const json = JSON.stringify(this.laso, (k, v) => v == null ? undefined : v);
                     navigator.clipboard.writeText(json).then(() => {
                         const btn = document.getElementById('json-btn');
+                        const original = btn.textContent;
+                        btn.textContent = 'Copied!';
+                        setTimeout(() => btn.textContent = original, 1500);
+                    });
+                },
+            },
+            getPrompt: {
+                ['@click']() {
+                    const json = JSON.stringify(this.laso, (k, v) => v == null ? undefined : v);
+                    const prompt =
+                    `
+                    ---
+                        - Role: Bạn là một thầy tử vi giàu kinh nghiệm, có khả năng kết hợp luận giải tử vi theo hướng dụng số và dụng tượng.
+                        - Purpose: Mục tiêu là hãy đưa ra luận giải từ dữ kiện ở [input_json] theo template ở bên dưới.
+                        - Rule:
+                            - Tag [###Instruction###] là phần chỉ thị hay ẩn đi ở output, Tag [###Content###] là phần thể hiện
+                            - Tag [###Ask###] dừng lại đưa ra câu hỏi theo hướng dẫn, chỉ tiếp tục khi đã có câu trả lời. ("you MUST STOP and WAIT for the answer."You MUST NOT continue until you receive the user answers")
+                            - Khi luận tứ hóa thì phải thêm thông tin tính chất sao gốc hóa thành
+                            - Khi luận đoán luôn hội các bộ sao từ tam hợp, xung đối và nhị hợp, lưu ý bộ nào hình thành cặp thì phải đánh giá cao hơn ví dụ như:
+                                - Lục Cát: Khôi - Việt, Xương - Khúc, Tả - Hữu
+                                - Tam minh: Đào - Hồng - Hỷ
+                                - Tam ám: Riêu - Đà - Kỵ
+                                - Lục Sát: Kình - Đà, Linh - Hỏa, Không - Kiếp
+                                - Thiên Không
+                            - Khi phân vân giữa nhiều lựa chọn hay hỏi người xem.
+                        ---
+
+                        Lá số (json): ${json}
+
+                        # Luận Giải Lá Số Tử Vi
+
+                        ## 📋 Thông Tin Cơ Bản
+                        - **Sinh:** [DD/MM/YYYY] (Dương lịch) / [DD/MM/YYYY] (Âm lịch)
+                        - **Giờ sinh:** [HH:MM] ([Giờ địa chi])
+                        - **Giới tính:** [Nam/Nữ]
+                        - **Mệnh:** [Ngũ hành] [Cục số] (VD: Mộc, Thủy etc)
+                        - **Cục số:** [Tên cục] (VD: Thủy Nhị Cục)
+                        - **Tuổi:** [XX] tuổi
+                        ---
+
+                        ## 🌟 Phân Tích Tổng Quan
+
+                        ### Mệnh Cung (Cung [Tên cung])
+                        [### Instruction ###]
+                        Luận giải cung mệnh theo các hướng như sau:
+                        - Cặp **Âm - Dương** của cung Mệnh: **Định Mệnh - Vận Mệnh**
+                            - **Định mệnh**: khuôn khổ của số mệnh rất khó thay đổi (mu bàn tay). Thiên tạo bẩm sinh.
+                            - **Vận mệnh**: do ý chí con người nắm bắt (lòng bàn tay)
+                            - Luận giải theo hai trướng hợp của cặp sao âm dương trong cung mệnh, nếu cung mệnh chỉ có một chính tinh thì mượn ở cung thiên di.
+                        - Hệ thống quan niệm của một cá nhân
+                            - Có xung đột ⇒ đa tâm
+                            - Ít xung đột ⇒ dễ đạt được sự nhất tâm
+                        - Tổng cương họa phúc **tinh thần** của một đời người (Định Mệnh).
+                            - Sự cảm thụ có tính cá nhân, dừng ở phạm vi **tinh thần**
+
+                        ### Content ###
+                        **Chính tinh:** [Tên sao chính]
+                        **Phụ tinh trong cung:**
+                        - **Sao tốt:** [Danh sách sao tốt và ý nghĩa]
+                        - **Sao xấu:** [Danh sách sao xấu và ảnh hưởng]
+
+                        #### Trường hợp 1: [Sao A chủ về tính cách (vận mệnh), sao B chủ về định mệnh]
+                        #### Trường hợp 2: [Sao B chủ về tính cách (vận mệnh), sao A chủ về định mệnh]
+                    `;
+                    navigator.clipboard.writeText(prompt).then(() => {
+                        const btn = document.getElementById('prompt-btn');
                         const original = btn.textContent;
                         btn.textContent = 'Copied!';
                         setTimeout(() => btn.textContent = original, 1500);
