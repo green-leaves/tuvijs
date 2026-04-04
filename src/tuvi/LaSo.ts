@@ -29,7 +29,9 @@ export class LaSo {
         let laso = new LaSo();
         laso._gioiTinh = gioiTinh;
 
-        let _momentObj = moment(inputDateTime, "YYYY-MM-DD HH:mm");
+        let _momentObj = moment.isMoment(inputDateTime)
+            ? inputDateTime.clone().utcOffset(0, true)
+            : moment.utc(inputDateTime, "YYYY-MM-DD HH:mm");
 
         laso.duongLich = lich === AmDuong.Dương ? _momentObj.clone() : _momentObj.clone().solar();
         laso.amLich = new AmLich(_momentObj, lich);

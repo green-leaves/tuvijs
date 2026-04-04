@@ -258,6 +258,25 @@ test('Khởi tạo lá số bằng lịch âm', () => {
         .toEqual(expect.arrayContaining([ChinhTinh.Tử_Vi, ChinhTinh.Thiên_Tướng]));
 });
 
+test('duongLich không bị lệch múi giờ', () => {
+    const input = '1989-10-13 11:45';
+    const laso = LaSo.new(input);
+    expect(laso.duongLich.isUTC()).toBe(true);
+    expect(laso.duongLich.format('YYYY-MM-DD HH:mm')).toBe(input);
+    expect(laso.duongLich.year()).toBe(1989);
+    expect(laso.duongLich.month()).toBe(9); // 0-indexed
+    expect(laso.duongLich.date()).toBe(13);
+    expect(laso.duongLich.hour()).toBe(11);
+    expect(laso.duongLich.minute()).toBe(45);
+
+    // Passing a Moment object should also preserve time values
+    const laso2 = LaSo.new(moment('1999-09-09 03:00:00'));
+    expect(laso2.duongLich.isUTC()).toBe(true);
+    expect(laso2.duongLich.date()).toBe(9);
+    expect(laso2.duongLich.hour()).toBe(3);
+    expect(laso2.duongLich.minute()).toBe(0);
+});
+
 test('Tuần Triệt', () => {
     let laso = LaSo.new('1963-03-03 17:00:00', GioiTinh.Nữ, AmDuong.Dương);
     expect(laso.getCungVi(Chi.Tý).phuTinh).toContain(PhuTinh.TRIỆT);
