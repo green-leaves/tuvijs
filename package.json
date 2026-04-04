@@ -4,8 +4,8 @@
   "description": "Lap la so tu vi",
   "main": "./dist/tuvijs.js",
   "scripts": {
-    "build": "webpack --mode production",
-    "build:dev": "webpack --mode development",
+    "build": "set NODE_OPTIONS=--openssl-legacy-provider && webpack --mode production",
+    "build:dev": "set NODE_OPTIONS=--openssl-legacy-provider && webpack --mode development",
     "test": "jest"
   },
   "keywords": [],
