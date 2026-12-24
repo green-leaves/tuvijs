@@ -19,9 +19,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
     <script type="text/javascript" src="./dist/tuvijs.js"></script>
+    <script type="text/javascript" src="./veLaSo.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"
           crossorigin="anonymous">
     <style>
@@ -88,6 +87,13 @@
 
         .phu-tinh {
             padding-bottom: 12px;
+        }
+
+        .tuan-triet {
+            clear: both;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
         }
 
         /* iOS tự phóng to trang khi chữ trong ô nhập nhỏ hơn 16px */
@@ -323,7 +329,7 @@
                                         </div>
                                         <div class="clearfix phu-tinh px-2 mb-5">
                                             <div class="float-left">
-                                                <template x-for="catTinh in matrix[row - 1][col - 1].phuTinhTot">
+                                                <template x-for="catTinh in matrix[row - 1][col - 1].phuTinhTot.filter(sao => !laTuanTriet(sao))">
                                                     <div>
                                                         <span :class="setPhuTinhClass(catTinh)"
                                                               x-html="catTinh.name"></span>
@@ -333,6 +339,11 @@
                                             <div class="float-right">
                                                 <template x-for="satTinh in matrix[row - 1][col - 1].phuTinhXau">
                                                     <div :class="setPhuTinhClass(satTinh)" x-html="satTinh.name"></div>
+                                                </template>
+                                            </div>
+                                            <div class="tuan-triet">
+                                                <template x-for="sao in matrix[row - 1][col - 1].phuTinhTot.filter(laTuanTriet)">
+                                                    <span :class="setPhuTinhClass(sao)" x-html="sao.name"></span>
                                                 </template>
                                             </div>
                                         </div>
@@ -412,6 +423,7 @@
         <button x-bind="getPrompt" id="prompt-btn" x-show="laso" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
             Copy Prompt
         </button>
+        <button id="image-btn" x-show="laso" x-on:click="luuAnh()" x-text="nutLuuAnh" :disabled="nutLuuAnh !== 'Lưu Ảnh'" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button"></button>
     </div>
 
 </div>
@@ -435,6 +447,10 @@
         return tuvi.Chi.byIndexFromTy(Math.floor((Number(hour) + 1) / 2) % 12).name;
     }
 
+    function laTuanTriet(sao) {
+        return sao.name === "Tuần" || sao.name === "Triệt";
+    }
+
     function setPhuTinhClass(sao) {
         if (sao.group != null) {
             if (sao.group.val === 'Lục Cát') {
@@ -451,7 +467,7 @@
                 return 'font-bold text-pink-600';
             }
         }
-        if (sao.name === "Tuần" || sao.name === "Triệt") {
+        if (laTuanTriet(sao)) {
             return 'bg-gray-200 rounded py-px px-1';
         }
 
@@ -498,6 +514,7 @@
             datetime: null,
             daGo: false,
             daBamXem: false,
+            nutLuuAnh: 'Lưu Ảnh',
             banPhimSo: window.matchMedia('(pointer: coarse)').matches,
             get ketQua() {
                 return tuvi.docNgayGio(this.nhap, tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich));
@@ -594,17 +611,43 @@
                 url.searchParams.set('t', this.cachAnTuVi);
                 history.pushState(null, document.title, url.toString());
             },
-            downloadImg() {
-                html2canvas(document.querySelector("#laso")).then(canvas => {
-                    // let link = document.createElement("a");
-                    // document.body.appendChild(link);
-                    // link.download = "html_image.png";
-                    // link.href = canvas.toDataURL("image/png");
-                    // link.target = '_blank';
-                    // link.click();
-                    document.body.appendChild(canvas);
-                });
+            async taoAnh() {
+                const anh = veLaSo(this.laso, {tuHoa: this.tuhoa, lopCuaSao: setPhuTinhClass});
+                const blob = await new Promise(resolve => anh.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('Canvas is empty');
 
+                const ten = `la-so-tu-vi-${this.laso.duongLich.format('YYYY-MM-DD-HHmm')}.png`;
+                return new File([blob], ten, {type: 'image/png'});
+            },
+            taiAnh(file) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = file.name;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+            },
+            async luuAnh() {
+                this.nutLuuAnh = 'Đang tạo...';
+                try {
+                    const file = await this.taoAnh();
+                    // Trên điện thoại, bảng chia sẻ cho phép lưu vào thư viện ảnh
+                    if (this.banPhimSo && navigator.canShare && navigator.canShare({files: [file]})) {
+                        try {
+                            await navigator.share({files: [file]});
+                        } catch (e) {
+                            if (e.name !== 'AbortError') this.taiAnh(file); // AbortError: người dùng tự đóng
+                        }
+                    } else {
+                        this.taiAnh(file);
+                    }
+                    this.nutLuuAnh = 'Lưu Ảnh';
+                } catch (e) {
+                    console.error('Failed to save image', e);
+                    this.nutLuuAnh = 'Lỗi!';
+                    setTimeout(() => this.nutLuuAnh = 'Lưu Ảnh', 1500);
+                }
             },
             getJson: {
                 ['@click']() {
