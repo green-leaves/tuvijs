@@ -3,6 +3,29 @@ import { Chi } from "./Chi";
 import { Moment } from "moment";
 import 'moment-lunar';
 import { AmDuong } from "./AmDuong";
+/**
+ * Ngày tháng năm thuần, dùng thay cho Moment khi đổi lịch bằng moment-lunar.
+ *
+ * moment-lunar ghi ngày âm vào một Moment dương lịch, nên những ngày như 30/2 âm lịch
+ * bị tràn sang tháng 3. Lớp này có cùng các hàm mà moment-lunar cần nhưng không bị tràn.
+ */
+export declare class NgayThangNam {
+    private _year;
+    private _month;
+    private _date;
+    constructor(_year: number, _month: number, _date: number);
+    static tuMoment(m: Moment): NgayThangNam;
+    sangAmLich(): NgayThangNam;
+    sangDuongLich(): NgayThangNam;
+    ghiVao(m: Moment): Moment;
+    isLeanMonth(): boolean;
+    year(): number;
+    year(value: number): this;
+    month(): number;
+    month(value: number): this;
+    date(): number;
+    date(value: number): this;
+}
 export declare class AmLich {
     private _julianDay;
     private _dateTime;

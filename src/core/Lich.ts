@@ -1,8 +1,72 @@
 import {Can} from "./Can";
 import {Chi} from "./Chi";
+import * as moment from "moment";
 import {Moment} from "moment";
 import 'moment-lunar';
 import {AmDuong} from "./AmDuong";
+
+/**
+ * Ngày tháng năm thuần, dùng thay cho Moment khi đổi lịch bằng moment-lunar.
+ *
+ * moment-lunar ghi ngày âm vào một Moment dương lịch, nên những ngày như 30/2 âm lịch
+ * bị tràn sang tháng 3. Lớp này có cùng các hàm mà moment-lunar cần nhưng không bị tràn.
+ */
+export class NgayThangNam {
+    // month bắt đầu từ 0 giống Moment
+    constructor(private _year: number, private _month: number, private _date: number) {
+    }
+
+    public static tuMoment(m: Moment): NgayThangNam {
+        return new NgayThangNam(m.year(), m.month(), m.date());
+    }
+
+    public sangAmLich(): NgayThangNam {
+        return (moment.fn as any).lunar.call(new NgayThangNam(this._year, this._month, this._date));
+    }
+
+    public sangDuongLich(): NgayThangNam {
+        return (moment.fn as any).solar.call(new NgayThangNam(this._year, this._month, this._date));
+    }
+
+    // Ghi ngày tháng năm vào bản sao của Moment, giữ nguyên giờ phút
+    public ghiVao(m: Moment): Moment {
+        return m.clone().date(1).year(this._year).month(this._month).date(this._date);
+    }
+
+    public isLeanMonth(): boolean {
+        return false;
+    }
+
+    public year(): number;
+    public year(value: number): this;
+    public year(value?: number): number | this {
+        if (value === undefined) {
+            return this._year;
+        }
+        this._year = value;
+        return this;
+    }
+
+    public month(): number;
+    public month(value: number): this;
+    public month(value?: number): number | this {
+        if (value === undefined) {
+            return this._month;
+        }
+        this._month = value;
+        return this;
+    }
+
+    public date(): number;
+    public date(value: number): this;
+    public date(value?: number): number | this {
+        if (value === undefined) {
+            return this._date;
+        }
+        this._date = value;
+        return this;
+    }
+}
 
 export class AmLich {
     private _julianDay: number;
@@ -13,55 +77,53 @@ export class AmLich {
     private _gio: HoaGiapVal;
 
     constructor(dateTime: Moment, lich = AmDuong.Dương) {
-        let _duongLich: Moment;
-        if (lich === AmDuong.Dương) {
-            _duongLich = dateTime.clone();
-            this._dateTime = dateTime.lunar();
-        } else {
-            this._dateTime = dateTime.clone();
-            _duongLich = dateTime.solar();
+        let _duongLich = lich === AmDuong.Dương
+            ? dateTime.clone()
+            : NgayThangNam.tuMoment(dateTime).sangDuongLich().ghiVao(dateTime);
+
+        // Từ 23 giờ là giờ Tý của ngày hôm sau. Phải cộng ngày trên dương lịch,
+        // vì tháng âm không có cùng số ngày với tháng dương.
+        if (_duongLich.hour() >= 23) {
+            _duongLich.add(1, 'days');
         }
 
-        if (this._dateTime.hour() >= 23) {
-            this._dateTime = this._dateTime.add(1, 'days');
-        }
+        let ngayAm = NgayThangNam.tuMoment(_duongLich).sangAmLich();
+        // Moment không biểu diễn được 30/2 âm lịch, nên ngày tháng năm âm phải lấy từ ngayAm.
+        this._dateTime = ngayAm.ghiVao(_duongLich);
         this._julianDay = findJuliusDay(_duongLich.year(), _duongLich.month() + 1, _duongLich.date());
 
-        this.xacDinhCanChiNam();
-        this.xacDinhCanChiThang();
-        this.xacDinhCanChiNgay();
+        this.xacDinhCanChiNam(ngayAm.year());
+        this.xacDinhCanChiThang(ngayAm.year(), ngayAm.month());
+        this.xacDinhCanChiNgay(ngayAm.date());
         this.xacDinhCanChiGio();
     }
 
-    private xacDinhCanChiNam() {
-        let nam = this._dateTime.year();
+    private xacDinhCanChiNam(nam: number) {
         let can = Can.list[(nam + 6) % 10];
         let chi = Chi.list[(nam + 6) % 12];
-        this._nam = new HoaGiapVal(can, chi, this.dateTime.year());
+        this._nam = new HoaGiapVal(can, chi, nam);
     }
 
-    private xacDinhCanChiThang() {
-        let nam = this._dateTime.year();
-        let thang = this._dateTime.month();
+    private xacDinhCanChiThang(nam: number, thang: number) {
         let canThangGieng = AmLich.xacDinhCanThangGieng(nam);
         let can = Can.list[(canThangGieng.value - 1 + thang) % 10];
         let chi = Chi.list[thang];
-        this._thang = new HoaGiapVal(can, chi, this.dateTime.month() + 1);
+        this._thang = new HoaGiapVal(can, chi, thang + 1);
     }
 
-    private xacDinhCanChiNgay() {
+    private xacDinhCanChiNgay(ngay: number) {
         let can = Can.byValue((this._julianDay) % 10);
         let chiIdx = (this._julianDay % 12) - 1;
         if (chiIdx == -1) {
             chiIdx = 11;
         }
         let chi = Chi.list[chiIdx];
-        this._ngay = new HoaGiapVal(can, chi, this.dateTime.date());
+        this._ngay = new HoaGiapVal(can, chi, ngay);
     }
 
     private xacDinhCanChiGio() {
         let canGioTy = AmLich.xacDinhCanGioTy(this._ngay.can);
-        let gioIndex = Math.floor((this._dateTime.hour() + 1) / 2);
+        let gioIndex = Math.floor((this._dateTime.hour() + 1) / 2) % 12;
         let can = Can.byValue((canGioTy.value + gioIndex) % 10);
         let chi = Chi.byIndexFromTy(gioIndex);
         this._gio = new HoaGiapVal(can, chi, gioIndex + 1);

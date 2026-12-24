@@ -35,14 +35,13 @@ export class Chi {
 
     // Theo chiều kim đồng hồ
     public tien(value: number): Chi {
-        return Chi.list[(this.index + value) % 12];
+        // Cộng 12 để số bước âm vẫn cho index hợp lệ
+        return Chi.list[((this.index + value) % 12 + 12) % 12];
     }
 
     // Ngược chiều kim đồng hồ
     public lui(value: number): Chi {
-        let idx = this.index - (value % 12);
-        idx = idx < 0 ? idx + 12 : idx;
-        return Chi.list[idx];
+        return this.tien(-value);
     }
 
     public getValueFromTy(): number {

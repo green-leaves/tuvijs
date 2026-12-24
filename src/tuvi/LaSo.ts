@@ -2,7 +2,7 @@ import {Can} from "../core/Can";
 import {Chi} from "../core/Chi";
 import * as moment from "moment";
 import 'moment-lunar';
-import {AmLich, HoaGiap} from "../core/Lich";
+import {AmLich, HoaGiap, NgayThangNam} from "../core/Lich";
 import {Moment} from "moment";
 import {NguHanh} from "../core/NguHanh";
 import {ChinhTinh, PhuTinh, TinhDau} from "./TinhDau";
@@ -33,12 +33,22 @@ export class LaSo {
             ? inputDateTime.clone().utcOffset(0, true)
             : moment.utc(inputDateTime, "YYYY-MM-DD HH:mm");
 
-        laso.duongLich = lich === AmDuong.Dương ? _momentObj.clone() : _momentObj.clone().solar();
-        laso.amLich = new AmLich(_momentObj, lich);
+        laso.duongLich = lich === AmDuong.Dương ? _momentObj : LaSo.doiSangDuongLich(_momentObj);
+        laso.amLich = new AmLich(laso.duongLich);
 
         this.anLaSo(laso);
 
         return laso;
+    }
+
+    private static doiSangDuongLich(amLich: Moment): Moment {
+        // Ngày âm như 30/2 không hợp lệ với Moment, khi đó lấy lại các số đã nhập.
+        let [nam, thang, ngay, gio = 0, phut = 0] = amLich.isValid()
+            ? amLich.toArray()
+            : amLich.parsingFlags().parsedDateParts;
+
+        return new NgayThangNam(nam, thang, ngay).sangDuongLich()
+            .ghiVao(moment.utc({hour: gio, minute: phut}));
     }
 
     // ==== API ====

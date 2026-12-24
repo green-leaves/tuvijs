@@ -293,3 +293,27 @@ test('1994-01-27 11:07', () => {
     }
 })
 
+test('Mùng 1 âm lịch, giờ Thân: Ân Quang lùi 1 cung từ Văn Xương', () => {
+    const laso = LaSo.new('1980-01-18 15:30');
+    expect(laso.amLich.ngay.val).toBe(1);
+    expect(laso.getCungVi(Chi.Dần).phuTinh).toContain(PhuTinh.Văn_Xương);
+    expect(laso.getCungVi(Chi.Sửu).phuTinh).toContain(PhuTinh.Ân_Quang);
+});
+
+test('Mùng 1 âm lịch, giờ Dậu: Thiên Quý tiến 1 cung từ Văn Khúc', () => {
+    const laso = LaSo.new('1980-01-18 17:30');
+    expect(laso.getCungVi(Chi.Sửu).phuTinh).toContain(PhuTinh.Văn_Khúc);
+    expect(laso.getCungVi(Chi.Dần).phuTinh).toContain(PhuTinh.Thiên_Quý);
+});
+
+test('Nhập ngày 30 tháng 2 âm lịch', () => {
+    const laso = LaSo.new('2023-02-30 12:00', GioiTinh.Nam, AmDuong.Âm);
+    expect(laso.duongLich.format('YYYY-MM-DD HH:mm')).toBe('2023-03-21 12:00');
+    expect([laso.amLich.ngay.val, laso.amLich.thang.val]).toEqual([30, 2]);
+});
+
+test('Nhập lịch âm lúc 23 giờ ngày cuối tháng', () => {
+    const laso = LaSo.new('1980-01-30 23:30', GioiTinh.Nam, AmDuong.Âm);
+    expect(laso.duongLich.format('YYYY-MM-DD HH:mm')).toBe('1980-03-16 23:30');
+    expect([laso.amLich.ngay.val, laso.amLich.thang.val]).toEqual([1, 2]);
+});

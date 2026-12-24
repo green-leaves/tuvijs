@@ -16,6 +16,7 @@ export declare class LaSo {
     private _gioiTinh;
     constructor();
     static new(inputDateTime: any, gioiTinh?: GioiTinh, lich?: AmDuong): LaSo;
+    private static doiSangDuongLich;
     getCungVi(chi: Chi): Cung;
     getCungChuc(cungChuc: CungChuc): Cung;
     timSao(sao: TinhDau): Cung;

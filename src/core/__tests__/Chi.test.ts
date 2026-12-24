@@ -26,3 +26,9 @@ test('Từ chi đếm lùi', () => {
     expect(Chi.Tý.lui(4)).toBe(Chi.Thân);
     expect(Chi.Tuất.lui(21)).toBe(Chi.Sửu);
 });
+
+test('Số bước âm thì đếm theo chiều ngược lại', () => {
+    expect(Chi.Dần.tien(-1)).toBe(Chi.Sửu);
+    expect(Chi.Sửu.lui(-1)).toBe(Chi.Dần);
+    expect(Chi.Dần.tien(-13)).toBe(Chi.Sửu);
+});
