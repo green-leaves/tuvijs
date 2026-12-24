@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /TODO
+Disallow: /luangiai
+Disallow: /src/
+
+Sitemap: https://lasotuvi.app/sitemap.xml

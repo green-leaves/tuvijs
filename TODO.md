@@ -14,23 +14,12 @@
 
 ## Bugs
 
-- **Browser Back button** changes the URL but does not redraw the chart. Opening a shared link also
-  adds an extra history entry, so leaving the page takes two presses.
 - **`_dateTime` in the copied JSON** is wrong for lunar 30/2, and for 29/2 in most years, because a
   Moment cannot hold those dates. `_ngay`, `_thang` and `_nam` are correct.
 - **Far-future dates.** One lunar month in each of 2057, 2072, 2085 and 2089 may be off by a day in
   the Vietnamese calendar, because the new moon falls almost exactly at midnight.
 
 ## UI overhaul
-
-Fix first:
-
-1. **Chart can stop matching the form.** Âm lịch and An Tử Vi redraw it, but Giới Tính, Lịch and the
-   birth date do not. All of them should.
-2. **Back button** (see Bugs).
-3. **Analytics.** The birth date and gender are in the page address. Strip them before the address is
-   sent to Google Analytics.
-4. **Giới Tính** defaults to Nam, which is easy to miss. Use two buttons with neither selected.
 
 Simplify the form:
 

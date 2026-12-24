@@ -1,29 +1,89 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:x-on="http://www.w3.org/1999/xhtml">
+<html lang="vi" xmlns:x-on="http://www.w3.org/1999/xhtml">
 <head>
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BYHHQ2S719"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
 
+        // Liên kết cũ ghi giới tính là "s", Google Analytics tưởng đó là từ khóa tìm kiếm và ghi lại, nên đổi thành "g"
+        {
+            const url = new URL(location.href);
+            if (url.searchParams.has('s')) {
+                url.searchParams.set('g', url.searchParams.get('s'));
+                url.searchParams.delete('s');
+                history.replaceState(null, '', url.toString());
+            }
+        }
+
+        // Ngày sinh và giới tính nằm trong địa chỉ trang, không gửi cho Google Analytics
+        function boThongTinRieng(diaChi) {
+            if (!diaChi) return '';
+            const url = new URL(diaChi);
+            ['d', 'g', 's', 'c', 'l', 't'].forEach(ten => url.searchParams.delete(ten));
+            return url.toString();
+        }
+        gtag('set', {
+            page_location: boThongTinRieng(location.href),
+            page_referrer: boThongTinRieng(document.referrer),
+        });
+
         gtag('config', 'G-BYHHQ2S719');
     </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BYHHQ2S719"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Lấy Lá Số Tử Vi Trực Tuyến Nhanh">
-    <meta name="keywords" content="tử vi, xem tử vi, lập lá số tử vi">
-    <meta property="og:title" content="Lấy Lá Số Tử Vi">
-    <title>Lá Số Tử Vi</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    <script type="text/javascript" src="./dist/tuvijs.js"></script>
-    <script type="text/javascript" src="./veLaSo.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"
-          crossorigin="anonymous">
+    <title>Lập lá số tử vi online miễn phí theo lịch Việt Nam</title>
+    <meta name="description" content="Lập lá số tử vi miễn phí từ ngày giờ sinh dương lịch hoặc âm lịch: đủ 12 cung, chính tinh, phụ tinh, đại vận, tiểu vận, Tuần Triệt. Lưu thành ảnh, không cần đăng ký.">
+    <!-- Mỗi lá số có địa chỉ riêng (?d=...), khai báo để các trang tìm kiếm gộp tất cả về một trang -->
+    <link rel="canonical" href="https://lasotuvi.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Lá Số Tử Vi">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:url" content="https://lasotuvi.app/">
+    <meta property="og:title" content="Lập lá số tử vi online miễn phí">
+    <meta property="og:description" content="Nhập ngày giờ sinh, xem ngay lá số tử vi đủ 12 cung và lưu thành ảnh. Không cần đăng ký.">
+    <meta property="og:image" content="https://lasotuvi.app/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Lá số tử vi gồm 12 cung">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "name": "Lá Số Tử Vi",
+                "alternateName": "lasotuvi.app",
+                "url": "https://lasotuvi.app/",
+                "inLanguage": "vi"
+            },
+            {
+                "@type": "WebApplication",
+                "name": "Lập lá số tử vi",
+                "url": "https://lasotuvi.app/",
+                "inLanguage": "vi",
+                "applicationCategory": "LifestyleApplication",
+                "operatingSystem": "Any",
+                "browserRequirements": "Requires JavaScript",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "VND"}
+            }
+        ]
+    }
+    </script>
+    <!-- Chỉ gồm các class đang dùng. Thêm class Tailwind mới thì chạy lại: npm run css -->
+    <link href="./tailwind.css" rel="stylesheet">
     <style>
+        /* Ẩn cho đến khi Alpine chạy xong */
+        [x-cloak] {
+            display: none !important;
+        }
+
         table {
             border-collapse: collapse;
         }
@@ -105,6 +165,58 @@
             padding-bottom: 1.75em;
         }
 
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        /* Hai nút chọn giới tính, bên trong là radio để dùng được bằng bàn phím */
+        .nut-chon {
+            position: relative;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .nut-chon input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .nut-chon span {
+            display: block;
+            padding: 0.75rem 0;
+            line-height: 1.25;
+            text-align: center;
+            color: #374151;
+            background: #e5e7eb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.25rem;
+        }
+
+        /* Màu đậm và dấu ✓ để vẫn thấy rõ khi dùng tiện ích nền tối, vì màu nhạt bị đổi thành xám như nút kia */
+        .nut-chon input:checked + span {
+            color: #fff;
+            font-weight: bold;
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .nut-chon input:checked + span::before {
+            content: "✓ ";
+        }
+
+        .nut-chon input:focus-visible + span {
+            outline: 2px solid #1d4ed8;
+            outline-offset: 2px;
+        }
+
+        .thieu .nut-chon span {
+            border-color: #ef4444;
+        }
+
         /* iOS tự phóng to trang khi chữ trong ô nhập nhỏ hơn 16px */
         @media (pointer: coarse) {
             select, input {
@@ -158,10 +270,10 @@
 </head>
 <body>
 <div x-data="app" class="mx-auto px-3 md:px-10">
-    <form class="w-full max-w-lg mx-auto" x-on:submit.prevent="bamXem()">
-        <h4 class="text-center mb-2 mt-0 text-2xl font-medium leading-tight text-primary">
-            Lấy Lá Số Tử Vi
-        </h4>
+    <form action="./" class="w-full max-w-lg mx-auto" x-on:submit.prevent="bamXem()">
+        <h1 class="text-center mb-2 mt-0 text-2xl font-medium leading-tight">
+            Lập Lá Số Tử Vi
+        </h1>
         <div class="flex">
             <div class="flex items-center mb-2 mr-2">
                 <input id="link-checkbox" type="checkbox" x-model="tuhoa" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
@@ -169,7 +281,7 @@
             </div>
             <div class="flex items-center mb-2 ml-auto" title="Từ 1968, lịch Việt Nam tính theo UTC+7, lịch Trung Quốc theo UTC+8. Miền Nam trước 1975 dùng UTC+8.">
                 <label for="loai-am-lich" class="mr-2 text-sm font-medium text-gray-900">Âm lịch</label>
-                <select id="loai-am-lich" x-model="loaiAmLich" x-on:change="laso && xem()" class="bg-gray-200 border border-gray-200 text-gray-700 text-sm py-1 px-2 rounded focus:outline-none focus:bg-white focus:border-gray-500">
+                <select id="loai-am-lich" x-model="loaiAmLich" x-on:change="capNhat()" class="bg-gray-200 border border-gray-200 text-gray-700 text-sm py-1 px-2 rounded focus:outline-none focus:bg-white focus:border-gray-500">
                     <option>Việt Nam</option>
                     <option>Trung Quốc</option>
                 </select>
@@ -178,11 +290,11 @@
         <div class="flex items-center mb-2" role="radiogroup" aria-label="Cách an sao Tử Vi">
             <span class="mr-3 text-sm font-medium text-gray-900">An Tử Vi</span>
             <label class="flex items-center mr-4 text-sm text-gray-900" title="Kê Mã Trư Long Ngưu Hổ">
-                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-truyen-thong" value="Kê Mã Trư Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="laso && xem()" class="mr-1 w-4 h-4">
+                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-truyen-thong" value="Kê Mã Trư Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="capNhat()" class="mr-1 w-4 h-4">
                 Truyền thống
             </label>
             <label class="flex items-center mr-4 text-sm text-gray-900" title="Kê Trư Mã Long Ngưu Hổ">
-                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-thu-nghiem" value="Kê Trư Mã Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="laso && xem()" class="mr-1 w-4 h-4">
+                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-thu-nghiem" value="Kê Trư Mã Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="capNhat()" class="mr-1 w-4 h-4">
                 Thử nghiệm
             </label>
         </div>
@@ -196,10 +308,10 @@
                        :aria-invalid="coLoi" aria-describedby="ngay-gio-hieu"
                        :class="coLoi ? 'border-red-500' : 'border-gray-200 focus:border-gray-500'"
                        class="block w-full bg-gray-200 text-gray-700 text-lg border rounded py-3 pl-4 pr-12 leading-tight focus:outline-none focus:bg-white">
-                <button type="button" x-show="nhap" x-on:click="xoaNhap()" aria-label="Xóa ngày giờ sinh"
+                <button type="button" x-cloak x-show="nhap" x-on:click="xoaNhap()" aria-label="Xóa ngày giờ sinh"
                         class="absolute inset-y-0 right-0 w-12 text-2xl leading-none text-gray-500 hover:text-gray-700">&times;</button>
             </div>
-            <div id="ngay-gio-hieu" role="status" class="mt-1 text-sm">
+            <div id="ngay-gio-hieu" role="status" class="mt-1 text-sm" style="min-height: 1.25rem">
                 <template x-if="ketQua.giaTri">
                     <div class="text-green-700">
                         <template x-for="phan in cachHieu" :key="phan">
@@ -283,7 +395,7 @@
             <div class="">
                 <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-calendar">Lịch</label>
                 <div class="relative">
-                    <select x-model="lich" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-calendar">
+                    <select x-model="lich" x-on:change="capNhat()" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-calendar">
                         <option>Dương</option>
                         <option>Âm</option>
                     </select>
@@ -293,17 +405,21 @@
                 </div>
             </div>
             <div class="">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-gender">Giới Tính</label>
-                <div class="relative">
-                    <select x-model="gioiTinh" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-gender">
-                        <option>Nam</option>
-                        <option>Nữ</option>
-                    </select>
-                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
-                    </div>
+                <span id="nhan-gioi-tinh" class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1">Giới Tính</span>
+                <div class="flex gap-2" role="radiogroup" aria-labelledby="nhan-gioi-tinh" aria-describedby="loi-gioi-tinh"
+                     :class="thieuGioiTinh && 'thieu'">
+                    <label class="nut-chon" data-gioi-tinh="nam">
+                        <input type="radio" name="gioi-tinh" value="Nam" x-model="gioiTinh" x-on:change="capNhat()">
+                        <span>Nam</span>
+                    </label>
+                    <label class="nut-chon" data-gioi-tinh="nu">
+                        <input type="radio" name="gioi-tinh" value="Nữ" x-model="gioiTinh" x-on:change="capNhat()">
+                        <span>Nữ</span>
+                    </label>
                 </div>
             </div>
+            <div id="loi-gioi-tinh" role="status" x-cloak x-show="thieuGioiTinh" class="col-start-2 md:order-last text-sm text-red-600"
+                 x-text="thieuGioiTinh ? 'Chọn giới tính' : ''"></div>
             <div class="col-span-2 md:col-span-1 flex items-end">
                 <button id="grid-btn" type="submit" class="bg-blue-500 hover:bg-blue-700 w-full text-white font-bold py-3 px-4 rounded focus:outline-none focus:shadow-outline">
                     Xem
@@ -313,7 +429,7 @@
     </form>
 
     <template x-if="laso != null">
-        <table id="laso" class="w-full max-w-lg mx-auto mb-2">
+        <table id="laso" class="w-full max-w-lg mx-auto mb-2" :class="chuaKhop && 'opacity-25'">
             <template x-for="row in 4">
                 <tr>
                     <template x-for="col in 4">
@@ -427,16 +543,53 @@
     </template>
 
     <div class="text-center">
-        <button x-bind="getJson" id="json-btn" x-show="laso" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
+        <button x-bind="getJson" id="json-btn" x-cloak x-show="laso" :disabled="chuaKhop" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
             Copy JSON
         </button>
-        <button x-bind="getPrompt" id="prompt-btn" x-show="laso" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
+        <button x-bind="getPrompt" id="prompt-btn" x-cloak x-show="laso" :disabled="chuaKhop" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button">
             Copy Prompt
         </button>
-        <button id="image-btn" x-show="laso" x-on:click="luuAnh()" x-text="nutLuuAnh" :disabled="nutLuuAnh !== 'Lưu Ảnh'" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button"></button>
+        <button id="image-btn" x-cloak x-show="laso" x-on:click="luuAnh()" x-text="nutLuuAnh" :disabled="chuaKhop || nutLuuAnh !== 'Lưu Ảnh'" class="bg-blue-500 hover:bg-blue-700 text-white font-bold mb-2 py-2 px-4 rounded focus:outline-none focus:shadow-outline" type="button"></button>
     </div>
 
 </div>
+
+<details class="max-w-lg mx-auto px-3 mt-4 mb-6 text-gray-700 leading-relaxed">
+    <summary class="text-center text-sm text-gray-500 cursor-pointer mb-4">Hướng dẫn và câu hỏi thường gặp</summary>
+
+    <h2 class="text-xl font-medium text-gray-900 mb-2">Cách lập lá số tử vi</h2>
+    <ol class="list-decimal pl-5 mb-6">
+        <li>Nhập ngày giờ sinh, ví dụ <em>8/5/1990 10h30</em> hoặc <em>8/5/1990 3h chiều</em>.</li>
+        <li>Chọn Dương nếu nhập ngày dương lịch, Âm nếu nhập ngày âm lịch.</li>
+        <li>Chọn giới tính, vì đại vận của nam và nữ đi ngược chiều nhau.</li>
+        <li>Bấm Xem. Bạn có thể lưu lá số thành ảnh, hoặc gửi địa chỉ trang cho người khác xem cùng lá số.</li>
+    </ol>
+
+    <h2 class="text-xl font-medium text-gray-900 mb-2">Lá số gồm những gì?</h2>
+    <p class="mb-6">
+        Lá số có 12 cung: Mệnh, Phụ Mẫu, Phúc Đức, Điền Trạch, Quan Lộc, Nô Bộc, Thiên Di, Tật Ách, Tài Bạch,
+        Tử Tức, Phu Thê và Huynh Đệ. Mỗi cung ghi chính tinh, phụ tinh, can chi, đại vận và tiểu vận, cùng với
+        Tuần, Triệt nếu có. Ở giữa là cục, bản mệnh và ngày giờ sinh theo can chi. Chọn Tứ Hóa Phái để xem
+        thêm Lộc, Quyền, Khoa, Kỵ của từng cung bay đến cung nào.
+    </p>
+
+    <h2 class="text-xl font-medium text-gray-900 mb-2">Câu hỏi thường gặp</h2>
+    <h3 class="font-medium text-gray-900">Lịch âm Việt Nam và Trung Quốc khác nhau thế nào?</h3>
+    <p class="mb-4">
+        Từ năm 1968, lịch Việt Nam tính theo múi giờ UTC+7, còn lịch Trung Quốc theo UTC+8. Vì vậy có những ngày
+        hai lịch lệch nhau, và Tết có năm khác ngày, như năm 1985. Trang dùng lịch Việt Nam, và bạn có thể
+        đổi sang lịch Trung Quốc.
+    </p>
+    <h3 class="font-medium text-gray-900">Sinh từ 23 giờ đến nửa đêm thì tính ngày nào?</h3>
+    <p class="mb-4">Giờ Tý bắt đầu từ 23 giờ, nên người sinh sau 23 giờ được tính sang ngày âm lịch hôm sau.</p>
+    <h3 class="font-medium text-gray-900">Có mất phí hay phải đăng ký không?</h3>
+    <p>Không. Trang miễn phí và không cần tài khoản.</p>
+</details>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+<script type="text/javascript" src="./dist/tuvijs.js"></script>
+<script type="text/javascript" src="./veLaSo.js"></script>
+<script defer src="https://unpkg.com/alpinejs@3.17.6/dist/cdn.min.js"></script>
 <script type="text/javascript">
     const currentDate = new Date();
     const currentYear = currentDate.getFullYear();
@@ -493,20 +646,24 @@
     document.addEventListener('alpine:init', () => {
         Alpine.data('app', () => ({
             init() {
-                this.gioiTinh = this.s != null ? this.s : this.gioiTinh;
-                this.lich = this.c != null ? this.c : this.lich;
-                this.loaiAmLich = this.l != null ? this.l : this.loaiAmLich;
-                this.cachAnTuVi = this.t != null ? this.t : this.cachAnTuVi;
-                if (this.d != null) {
-                    this.nhap = this.d;
-                    this.xem();
-                }
+                this.docDiaChi();
+                window.addEventListener('popstate', () => this.docDiaChi());
             },
-            d: new URLSearchParams(location.search).get('d'),
-            s: new URLSearchParams(location.search).get('s'),
-            c: new URLSearchParams(location.search).get('c'),
-            l: new URLSearchParams(location.search).get('l'),
-            t: new URLSearchParams(location.search).get('t'),
+            // Đặt lại lá số theo địa chỉ trang: khi mở liên kết và khi bấm nút Back, Forward của trình duyệt
+            docDiaChi() {
+                const thamSo = new URLSearchParams(location.search);
+                this.lich = thamSo.get('c') || this.lich;
+                this.loaiAmLich = thamSo.get('l') || this.loaiAmLich;
+                this.cachAnTuVi = thamSo.get('t') || this.cachAnTuVi;
+                this.daBamXem = false;
+                this.laso = null;
+                if (thamSo.get('d') != null) {
+                    this.gioiTinh = ['Nam', 'Nữ'].find(gioiTinh => gioiTinh === (thamSo.get('g') || thamSo.get('s'))) || null;
+                    this.nhap = thamSo.get('d');
+                    this.lapTuDauVao();
+                }
+                this.daChot = true;
+            },
             laso: null,
             matrix: null,
             year: String(currentYear),
@@ -514,7 +671,7 @@
             day: currentDay,
             hour: currentHour,
             minute: currentMinute,
-            gioiTinh: 'Nam',
+            gioiTinh: null,
             lich: 'Dương',
             loaiAmLich: 'Việt Nam',
             cachAnTuVi: 'Kê Mã Trư Long Ngưu Hổ',
@@ -524,6 +681,8 @@
             datetime: null,
             daGo: false,
             daBamXem: false,
+            // Lá số đang xem đã có mục riêng trong lịch sử trình duyệt, lần đổi tiếp theo sẽ tạo mục mới
+            daChot: true,
             nutLuuAnh: 'Lưu Ảnh',
             banPhimSo: window.matchMedia('(pointer: coarse)').matches,
             get ketQua() {
@@ -532,8 +691,15 @@
             get coLoi() {
                 return !this.ketQua.giaTri && (!this.ketQua.chuaXong || this.daBamXem);
             },
+            get thieuGioiTinh() {
+                return this.daBamXem && !this.gioiTinh;
+            },
+            // Đang sửa dở ngày sinh nên lá số bên dưới vẫn là của ngày cũ
+            get chuaKhop() {
+                return this.laso != null && !this.ketQua.giaTri;
+            },
             get cachHieu() {
-                const laso = this.lapLaSo(this.ketQua.giaTri);
+                const laso = this.lapLaSo(this.ketQua.giaTri, 'Nam'); // Chỉ lấy ngày giờ, giới tính nào cũng như nhau
                 const {ngay, thang, nam} = laso.amLich;
                 return [
                     `✓ Dương ${laso.duongLich.format('DD/MM/YYYY HH:mm')}`,
@@ -542,8 +708,8 @@
                     `Giờ ${laso.amLich.gio.chi.name}`,
                 ];
             },
-            lapLaSo(datetime) {
-                return tuvi.LaSo.new(datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), tuvi.CachAnTuVi.from(this.cachAnTuVi));
+            lapLaSo(datetime, gioiTinh) {
+                return tuvi.LaSo.new(datetime, tuvi.GioiTinh.from(gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), tuvi.CachAnTuVi.from(this.cachAnTuVi));
             },
             onNhap(event) {
                 const input = event.target;
@@ -553,6 +719,7 @@
                 this.daGo = true;
                 this.daBamXem = false;
                 this.capNhatLuaChon();
+                this.capNhat();
             },
             // Lần đầu chạm vào ô thì chọn hết để gõ đè, sau đó để yên cho người dùng sửa
             chonHetNeuChuaGo(input) {
@@ -567,8 +734,12 @@
                 document.getElementById('grid-datetime').focus();
             },
             chonNgayGio() {
-                this.nhap = `${this.day}/${this.month}/${this.year} ${this.hour}:${this.minute}`;
+                this.vietLaiNhap();
                 this.daBamXem = false;
+                this.capNhat();
+            },
+            vietLaiNhap() {
+                this.nhap = `${this.day}/${this.month}/${this.year} ${this.hour}:${this.minute}`;
             },
             capNhatLuaChon() {
                 if (this.ketQua.giaTri) {
@@ -577,6 +748,9 @@
             },
             bamXem() {
                 this.xem();
+                if (this.ketQua.giaTri && !this.gioiTinh) {
+                    document.querySelector('input[name=gioi-tinh]').focus();
+                }
                 if (this.laso && window.matchMedia('(max-width: 767px)').matches) {
                     document.activeElement.blur(); // Đóng bàn phím
                     this.$nextTick(() => document.getElementById('laso').scrollIntoView({behavior: 'smooth'}));
@@ -585,14 +759,31 @@
             xem() {
                 this.daBamXem = true;
                 this.daGo = false;
-                if (!this.ketQua.giaTri) {
-                    this.laso = null;
-                    return;
+                this.laso = null;
+                this.lapTuDauVao();
+                if (this.laso) {
+                    this.ghiDiaChi();
+                    this.daChot = true;
                 }
+            },
+            // Đổi bất cứ mục nào thì vẽ lại ngay, để lá số luôn đúng với những gì đang chọn
+            capNhat() {
+                if ((this.laso || this.daBamXem) && this.ketQua.giaTri && this.gioiTinh) {
+                    this.veLaSo();
+                    this.ghiDiaChi();
+                }
+            },
+            lapTuDauVao() {
+                this.daBamXem = true;
+                if (this.ketQua.giaTri) {
+                    this.capNhatLuaChon();
+                    this.vietLaiNhap();
+                    if (this.gioiTinh) this.veLaSo();
+                }
+            },
+            veLaSo() {
                 this.datetime = this.ketQua.giaTri;
-                this.capNhatLuaChon();
-                this.chonNgayGio();
-                this.laso = this.lapLaSo(this.datetime);
+                this.laso = this.lapLaSo(this.datetime, this.gioiTinh);
                 this.matrix = Array.from({length: 4}, () => Array(4).fill(null));
                 this.matrix[0][0] = this.laso.getCungVi(tuvi.Chi.Tị);
                 this.matrix[0][1] = this.laso.getCungVi(tuvi.Chi.Ngọ);
@@ -612,14 +803,18 @@
                 this.matrix[3][3] = this.laso.getCungVi(tuvi.Chi.Hợi);
 
                 console.log(JSON.stringify(this.laso));
-
+            },
+            ghiDiaChi() {
                 const url = new URL(window.location.href);
                 url.searchParams.set('d', this.datetime);
-                url.searchParams.set('s', this.gioiTinh);
+                url.searchParams.set('g', this.gioiTinh);
                 url.searchParams.set('c', this.lich);
                 url.searchParams.set('l', this.loaiAmLich);
                 url.searchParams.set('t', this.cachAnTuVi);
-                history.pushState(null, document.title, url.toString());
+                if (url.href === window.location.href) return;
+                // Nhiều thay đổi liên tiếp chỉ tạo một mục, để nút Back không phải bấm nhiều lần
+                history[this.daChot ? 'pushState' : 'replaceState'](null, document.title, url.toString());
+                this.daChot = false;
             },
             async taoAnh() {
                 const anh = veLaSo(this.laso, {tuHoa: this.tuhoa, lopCuaSao: setPhuTinhClass});

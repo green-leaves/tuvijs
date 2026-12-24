@@ -6,6 +6,7 @@
   "scripts": {
     "build": "set NODE_OPTIONS=--openssl-legacy-provider && webpack --mode production",
     "build:dev": "set NODE_OPTIONS=--openssl-legacy-provider && webpack --mode development",
+    "css": "node scripts/tao-css.js",
     "test": "jest"
   },
   "keywords": [],
