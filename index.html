@@ -110,6 +110,17 @@
                 </select>
             </div>
         </div>
+        <div class="flex items-center mb-2" role="radiogroup" aria-label="Cách an sao Tử Vi">
+            <span class="mr-3 text-sm font-medium text-gray-900">An Tử Vi</span>
+            <label class="flex items-center mr-4 text-sm text-gray-900" title="Kê Mã Trư Long Ngưu Hổ">
+                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-truyen-thong" value="Kê Mã Trư Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="laso && xem()" class="mr-1 w-4 h-4">
+                Truyền thống
+            </label>
+            <label class="flex items-center mr-4 text-sm text-gray-900" title="Kê Trư Mã Long Ngưu Hổ">
+                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-thu-nghiem" value="Kê Trư Mã Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="laso && xem()" class="mr-1 w-4 h-4">
+                Thử nghiệm
+            </label>
+        </div>
         <div class="flex flex-wrap -mx-3 mb-2">
             <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
                 <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-year">
@@ -429,6 +440,7 @@
                 this.gioiTinh = this.s != null ? this.s : this.gioiTinh;
                 this.lich = this.c != null ? this.c : this.lich;
                 this.loaiAmLich = this.l != null ? this.l : this.loaiAmLich;
+                this.cachAnTuVi = this.t != null ? this.t : this.cachAnTuVi;
                 if (this.d != null) {
                     this.xem();
                 }
@@ -437,6 +449,7 @@
             s: new URLSearchParams(location.search).get('s'),
             c: new URLSearchParams(location.search).get('c'),
             l: new URLSearchParams(location.search).get('l'),
+            t: new URLSearchParams(location.search).get('t'),
             laso: null,
             matrix: null,
             year: currentYear,
@@ -447,13 +460,14 @@
             gioiTinh: 'Nam',
             lich: 'Dương',
             loaiAmLich: 'Việt Nam',
+            cachAnTuVi: 'Kê Mã Trư Long Ngưu Hổ',
             tuhoa: false,
             datetime: `${currentYear}-${currentMonth}-${currentDay} ${currentHour}:${currentMinute}`,
             onDateTimeChange() {
                 this.datetime = `${this.year}-${pad00(this.month)}-${pad00(this.day)} ${pad00(this.hour)}:${pad00(this.minute)}`;
             },
             xem() {
-                this.laso = tuvi.LaSo.new(this.datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich));
+                this.laso = tuvi.LaSo.new(this.datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), tuvi.CachAnTuVi.from(this.cachAnTuVi));
                 this.matrix = Array.from({length: 4}, () => Array(4).fill(null));
                 this.matrix[0][0] = this.laso.getCungVi(tuvi.Chi.Tị);
                 this.matrix[0][1] = this.laso.getCungVi(tuvi.Chi.Ngọ);
@@ -489,6 +503,7 @@
                 url.searchParams.set('s', this.gioiTinh);
                 url.searchParams.set('c', this.lich);
                 url.searchParams.set('l', this.loaiAmLich);
+                url.searchParams.set('t', this.cachAnTuVi);
                 history.pushState(null, document.title, url.toString());
             },
             toggleGioiTinh() {

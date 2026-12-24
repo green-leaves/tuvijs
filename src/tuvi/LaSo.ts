@@ -7,11 +7,14 @@ import {Moment} from "moment";
 import {NguHanh} from "../core/NguHanh";
 import {LoaiAmLich} from "../core/LoaiAmLich";
 import {ChinhTinh, PhuTinh, TinhDau} from "./TinhDau";
+import {CachAnTuVi} from "./CachAnTuVi";
 import {AmDuong, CatHung, GioiTinh} from "../core/AmDuong";
 
 export class LaSo {
 
-    private static readonly _6cung = [Chi.Dần, Chi.Sửu, Chi.Thìn, Chi.Ngọ, Chi.Hợi, Chi.Dậu];
+    // Đọc ngược từ Hổ về Kê
+    private static readonly _6cungKeMaTru = [Chi.Dần, Chi.Sửu, Chi.Thìn, Chi.Hợi, Chi.Ngọ, Chi.Dậu];
+    private static readonly _6cungKeTruMa = [Chi.Dần, Chi.Sửu, Chi.Thìn, Chi.Ngọ, Chi.Hợi, Chi.Dậu];
 
     private _amLich: AmLich;
     private _duongLich: Moment;
@@ -19,6 +22,7 @@ export class LaSo {
     private _menh: NguHanh;
     private _cungList: Cung[] = [];
     private _gioiTinh: GioiTinh;
+    private _cachAnTuVi: CachAnTuVi;
 
     constructor() {
       this.anDiaChi();
@@ -27,9 +31,11 @@ export class LaSo {
     public static new(inputDateTime: any,
                       gioiTinh = GioiTinh.Nam,
                       lich = AmDuong.Dương,
-                      loaiAmLich = LoaiAmLich.Việt_Nam): LaSo {
+                      loaiAmLich = LoaiAmLich.Việt_Nam,
+                      cachAnTuVi = CachAnTuVi.Kê_Mã_Trư): LaSo {
         let laso = new LaSo();
         laso._gioiTinh = gioiTinh;
+        laso._cachAnTuVi = cachAnTuVi;
 
         let _momentObj = moment.isMoment(inputDateTime)
             ? inputDateTime.clone().utcOffset(0, true)
@@ -103,6 +109,14 @@ export class LaSo {
 
     set gioiTinh(value: GioiTinh) {
         this._gioiTinh = value;
+    }
+
+    get cachAnTuVi(): CachAnTuVi {
+        return this._cachAnTuVi;
+    }
+
+    set cachAnTuVi(value: CachAnTuVi) {
+        this._cachAnTuVi = value;
     }
 
     get cuc(): NguHanh {
@@ -217,7 +231,8 @@ export class LaSo {
             thuong -= 1;
         }
 
-        let cungViTuVi = LaSo._6cung[cucCungMenh.cuc - soDu].tien(thuong);
+        let _6cung = this.cachAnTuVi === CachAnTuVi.Kê_Trư_Mã ? LaSo._6cungKeTruMa : LaSo._6cungKeMaTru;
+        let cungViTuVi = _6cung[cucCungMenh.cuc - soDu].tien(thuong);
 
         this.getCungVi(cungViTuVi).anChinhTinh(ChinhTinh.Tử_Vi);
         this.getCungVi(cungViTuVi.lui(1)).anChinhTinh(ChinhTinh.Thiên_Cơ);
