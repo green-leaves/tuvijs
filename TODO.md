@@ -14,8 +14,6 @@
 
 ## Bugs
 
-- **Invalid dates fail silently.** Entering a date such as solar 31/2 throws an error and leaves the
-  previous chart on screen, with no message.
 - **Browser Back button** changes the URL but does not redraw the chart.
 - **`_dateTime` in the copied JSON** is wrong for lunar 30/2, and for 29/2 in most years, because a
   Moment cannot hold those dates. `_ngay`, `_thang` and `_nam` are correct.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:x-on="http://www.w3.org/1999/xhtml" xmlns:x-mask="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns:x-on="http://www.w3.org/1999/xhtml">
 <head>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-BYHHQ2S719"></script>
@@ -11,12 +11,12 @@
         gtag('config', 'G-BYHHQ2S719');
     </script>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Lấy Lá Số Tử Vi Trực Tuyến Nhanh">
     <meta name="keywords" content="tử vi, xem tử vi, lập lá số tử vi">
     <meta property="og:title" content="Lấy Lá Số Tử Vi">
     <title>Lá Số Tử Vi</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/mask@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -89,11 +89,61 @@
         .phu-tinh {
             padding-bottom: 12px;
         }
+
+        /* iOS tự phóng to trang khi chữ trong ô nhập nhỏ hơn 16px */
+        @media (pointer: coarse) {
+            select, input {
+                font-size: 16px !important;
+            }
+
+            /* Đủ lớn để chạm bằng ngón tay */
+            form select, form label.flex, form label[for=link-checkbox] {
+                min-height: 44px;
+            }
+
+            form label[for=link-checkbox] {
+                display: flex;
+                align-items: center;
+                padding-right: 12px;
+            }
+        }
+
+        /* Thu nhỏ để cả lá số vừa màn hình điện thoại */
+        @media (max-width: 767px) {
+            #laso {
+                table-layout: fixed;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+
+            #laso td {
+                min-width: 0;
+            }
+
+            #laso .px-2 {
+                padding-left: 3px;
+                padding-right: 3px;
+            }
+
+            #laso .phu-tinh .float-left,
+            #laso .phu-tinh .float-right {
+                float: none;
+            }
+
+            #laso #tu-hoa-phi-tinh {
+                display: block;
+                font-size: 9px;
+            }
+
+            #laso #thien-ban td {
+                padding: 3px;
+            }
+        }
     </style>
 </head>
 <body>
-<div x-data="app" class="mx-auto px-10">
-    <form class="w-full max-w-lg mx-auto">
+<div x-data="app" class="mx-auto px-3 md:px-10">
+    <form class="w-full max-w-lg mx-auto" x-on:submit.prevent="bamXem()">
         <h4 class="text-center mb-2 mt-0 text-2xl font-medium leading-tight text-primary">
             Lấy Lá Số Tử Vi
         </h4>
@@ -121,15 +171,39 @@
                 Thử nghiệm
             </label>
         </div>
-        <div class="flex flex-wrap -mx-3 mb-2">
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-year">
-                    Năm
-                </label>
+        <div class="mb-3">
+            <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-datetime">Ngày Giờ Sinh</label>
+            <div class="relative">
+                <input id="grid-datetime" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"
+                       :inputmode="banPhimSo ? 'numeric' : 'text'"
+                       :placeholder="banPhimSo ? 'Ví dụ: 080519901030' : 'Ví dụ: 8/5/1990 10h30'"
+                       :value="nhap" x-on:input="onNhap($event)" x-on:focus="chonHetNeuChuaGo($el)"
+                       :aria-invalid="coLoi" aria-describedby="ngay-gio-hieu"
+                       :class="coLoi ? 'border-red-500' : 'border-gray-200 focus:border-gray-500'"
+                       class="block w-full bg-gray-200 text-gray-700 text-lg border rounded py-3 pl-4 pr-12 leading-tight focus:outline-none focus:bg-white">
+                <button type="button" x-show="nhap" x-on:click="xoaNhap()" aria-label="Xóa ngày giờ sinh"
+                        class="absolute inset-y-0 right-0 w-12 text-2xl leading-none text-gray-500 hover:text-gray-700">&times;</button>
+            </div>
+            <div id="ngay-gio-hieu" role="status" class="mt-1 text-sm">
+                <template x-if="ketQua.giaTri">
+                    <div class="text-green-700">
+                        <template x-for="phan in cachHieu" :key="phan">
+                            <span class="inline-block mr-3" x-text="phan"></span>
+                        </template>
+                    </div>
+                </template>
+                <template x-if="!ketQua.giaTri">
+                    <div :class="coLoi ? 'text-red-600' : 'text-gray-600'" x-text="ketQua.loi"></div>
+                </template>
+            </div>
+        </div>
+        <div class="grid grid-cols-6 gap-2 mb-3">
+            <div class="col-span-2 md:col-span-1">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-date">Ngày</label>
                 <div class="relative">
-                    <select x-model="year" x-on:change="onDateTimeChange($event)" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-2 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-year">
-                        <template x-for="yyyy in years">
-                            <option x-text="yyyy" :selected="yyyy == year"></option>
+                    <select x-model="day" x-on:change="chonNgayGio()" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-date">
+                        <template x-for="item in days">
+                            <option :value="item" x-text="item" :selected="item == day"></option>
                         </template>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -137,14 +211,12 @@
                     </div>
                 </div>
             </div>
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-month">
-                    Tháng
-                </label>
+            <div class="col-span-2 md:col-span-1">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-month">Tháng</label>
                 <div class="relative">
-                    <select x-model="month" x-on:change="onDateTimeChange($event)" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-month">
-                        <template x-for="mm in months">
-                            <option x-html="mm" :selected="mm == month"></option>
+                    <select x-model="month" x-on:change="chonNgayGio()" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-month">
+                        <template x-for="item in months">
+                            <option :value="item" x-text="item" :selected="item == month"></option>
                         </template>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -152,14 +224,12 @@
                     </div>
                 </div>
             </div>
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-date">
-                    Ngày
-                </label>
+            <div class="col-span-2 md:col-span-1">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-year">Năm</label>
                 <div class="relative">
-                    <select x-model="day" x-on:change="onDateTimeChange($event)" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-date">
-                        <template x-for="dd in days">
-                            <option x-text="dd" :selected="dd == day"></option>
+                    <select x-model="year" x-on:change="chonNgayGio()" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-year">
+                        <template x-for="item in years">
+                            <option :value="item" x-text="item" :selected="item == year"></option>
                         </template>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -167,14 +237,12 @@
                     </div>
                 </div>
             </div>
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-hour">
-                    GIờ
-                </label>
+            <div class="col-span-3 md:col-span-2">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-hour">Giờ</label>
                 <div class="relative">
-                    <select x-model="hour" x-on:change="onDateTimeChange($event)" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-hour">
-                        <template x-for="hh in hours">
-                            <option x-text="hh" :selected="hh == hour"></option>
+                    <select x-model="hour" x-on:change="chonNgayGio()" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-hour">
+                        <template x-for="item in hours">
+                            <option :value="item" x-text="item + ' (' + tenGio(item) + ')'" :selected="item == hour"></option>
                         </template>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -182,14 +250,12 @@
                     </div>
                 </div>
             </div>
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-minute">
-                    Phút
-                </label>
+            <div class="col-span-3 md:col-span-1">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-minute">Phút</label>
                 <div class="relative">
-                    <select x-model="minute" x-on:change="onDateTimeChange($event)" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-minute">
-                        <template x-for="mm in minutes">
-                            <option x-text="mm" :selected="mm == minute"></option>
+                    <select x-model="minute" x-on:change="chonNgayGio()" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-minute">
+                        <template x-for="item in minutes">
+                            <option :value="item" x-text="item" :selected="item == minute"></option>
                         </template>
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
@@ -198,23 +264,11 @@
                 </div>
             </div>
         </div>
-        <div class="flex flex-wrap -mx-3 mb-2">
-            <div class="w-full md:w-2/5 px-3">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-datetime">
-                    Ngày Giờ Sinh
-                </label>
-                <input class="block w-full bg-gray-200 text-gray-700 border rounded py-3 px-4 mb-3 leading-tight" id="grid-datetime" type="text"
-                       x-mask:function="formatDateTime" x-model="datetime"
-                       @keydown.enter="xem()" @keydown.n="toggleGioiTinh()">
-                <input type="text" class="hidden" x-mask:function="formatDateTime" x-model="datetime"
-                       @keydown.enter="xem()" @keydown.n="toggleGioiTinh()">
-            </div>
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-calendar">
-                    Lịch
-                </label>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+            <div class="">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-calendar">Lịch</label>
                 <div class="relative">
-                    <select x-model="lich" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-2 pr-2 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-calendar">
+                    <select x-model="lich" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-calendar">
                         <option>Dương</option>
                         <option>Âm</option>
                     </select>
@@ -223,12 +277,10 @@
                     </div>
                 </div>
             </div>
-            <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-gender">
-                    Giới Tính
-                </label>
+            <div class="">
+                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-1" for="grid-gender">Giới Tính</label>
                 <div class="relative">
-                    <select x-model="gioiTinh" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-2 pr-2 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-gender">
+                    <select x-model="gioiTinh" class="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 pl-2 pr-6 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500" id="grid-gender">
                         <option>Nam</option>
                         <option>Nữ</option>
                     </select>
@@ -237,11 +289,8 @@
                     </div>
                 </div>
             </div>
-            <div class="w-full md:w-1/5 px-3">
-                <label class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2" for="grid-btn">
-                    &nbsp;
-                </label>
-                <button x-bind="bindData" class="bg-blue-500 hover:bg-blue-700 w-full text-white font-bold py-3 px-4 rounded focus:outline-none focus:shadow-outline" type="button" id="grid-btn">
+            <div class="col-span-2 md:col-span-1 flex items-end">
+                <button id="grid-btn" type="submit" class="bg-blue-500 hover:bg-blue-700 w-full text-white font-bold py-3 px-4 rounded focus:outline-none focus:shadow-outline">
                     Xem
                 </button>
             </div>
@@ -374,34 +423,16 @@
     const currentHour = pad00(currentDate.getHours());
     const currentMinute = pad00(currentDate.getMinutes());
 
-    // Generate an array of years from 1900 to the current year
-    const years = [];
-    const months = [];
-    const days = [];
-    const hours = [];
-    const minutes = [];
-    for (let year = 1900; year <= currentYear + 60; year++) {
-        years.push(year);
-    }
+    const range = (from, to) => Array.from({length: to - from + 1}, (_, i) => pad00(from + i));
+    const years = range(tuvi.NAM_DAU, tuvi.NAM_CUOI);
+    const months = range(1, 12);
+    const days = range(1, 31);
+    const hours = range(0, 23);
+    const minutes = range(0, 59);
 
-    for (let month = 1; month <= 12; month++) {
-        months.push(pad00(month));
-    }
-
-    for (let day = 1; day <= 31; day++) {
-        days.push(pad00(day));
-    }
-
-    for (let hour = 0; hour <= 23; hour++) {
-        hours.push(pad00(hour));
-    }
-
-    for (let minute = 0; minute <= 59; minute++) {
-        minutes.push(pad00(minute));
-    }
-
-    function formatDateTime(input) {
-        return '9999-99-99 99:99';
+    // 23 giờ đã là giờ Tý
+    function tenGio(hour) {
+        return tuvi.Chi.byIndexFromTy(Math.floor((Number(hour) + 1) / 2) % 12).name;
     }
 
     function setPhuTinhClass(sao) {
@@ -436,12 +467,12 @@
     document.addEventListener('alpine:init', () => {
         Alpine.data('app', () => ({
             init() {
-                this.datetime = this.d != null ? this.d : this.datetime;
                 this.gioiTinh = this.s != null ? this.s : this.gioiTinh;
                 this.lich = this.c != null ? this.c : this.lich;
                 this.loaiAmLich = this.l != null ? this.l : this.loaiAmLich;
                 this.cachAnTuVi = this.t != null ? this.t : this.cachAnTuVi;
                 if (this.d != null) {
+                    this.nhap = this.d;
                     this.xem();
                 }
             },
@@ -452,7 +483,7 @@
             t: new URLSearchParams(location.search).get('t'),
             laso: null,
             matrix: null,
-            year: currentYear,
+            year: String(currentYear),
             month: currentMonth,
             day: currentDay,
             hour: currentHour,
@@ -462,12 +493,79 @@
             loaiAmLich: 'Việt Nam',
             cachAnTuVi: 'Kê Mã Trư Long Ngưu Hổ',
             tuhoa: false,
-            datetime: `${currentYear}-${currentMonth}-${currentDay} ${currentHour}:${currentMinute}`,
-            onDateTimeChange() {
-                this.datetime = `${this.year}-${pad00(this.month)}-${pad00(this.day)} ${pad00(this.hour)}:${pad00(this.minute)}`;
+            // Nội dung ô nhập, viết tự do. datetime là ngày giờ đã đọc được, dạng YYYY-MM-DD HH:mm
+            nhap: `${currentDay}/${currentMonth}/${currentYear} ${currentHour}:${currentMinute}`,
+            datetime: null,
+            daGo: false,
+            daBamXem: false,
+            banPhimSo: window.matchMedia('(pointer: coarse)').matches,
+            get ketQua() {
+                return tuvi.docNgayGio(this.nhap, tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich));
+            },
+            get coLoi() {
+                return !this.ketQua.giaTri && (!this.ketQua.chuaXong || this.daBamXem);
+            },
+            get cachHieu() {
+                const laso = this.lapLaSo(this.ketQua.giaTri);
+                const {ngay, thang, nam} = laso.amLich;
+                return [
+                    `✓ Dương ${laso.duongLich.format('DD/MM/YYYY HH:mm')}`,
+                    `Âm ${ngay.val}/${thang.val} ${nam.can.name} ${nam.chi.name}`
+                        + (laso.duongLich.hour() === 23 ? ' (sang ngày hôm sau)' : ''),
+                    `Giờ ${laso.amLich.gio.chi.name}`,
+                ];
+            },
+            lapLaSo(datetime) {
+                return tuvi.LaSo.new(datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), tuvi.CachAnTuVi.from(this.cachAnTuVi));
+            },
+            onNhap(event) {
+                const input = event.target;
+                const dangGoCuoi = event.inputType === 'insertText' && input.selectionStart === input.value.length;
+                this.nhap = this.banPhimSo && dangGoCuoi ? tuvi.themDauNgayGio(input.value) : input.value;
+                input.value = this.nhap;
+                this.daGo = true;
+                this.daBamXem = false;
+                this.capNhatLuaChon();
+            },
+            // Lần đầu chạm vào ô thì chọn hết để gõ đè, sau đó để yên cho người dùng sửa
+            chonHetNeuChuaGo(input) {
+                if (!this.daGo) {
+                    setTimeout(() => input.select());
+                }
+            },
+            xoaNhap() {
+                this.nhap = '';
+                this.daGo = true;
+                this.daBamXem = false;
+                document.getElementById('grid-datetime').focus();
+            },
+            chonNgayGio() {
+                this.nhap = `${this.day}/${this.month}/${this.year} ${this.hour}:${this.minute}`;
+                this.daBamXem = false;
+            },
+            capNhatLuaChon() {
+                if (this.ketQua.giaTri) {
+                    [this.year, this.month, this.day, this.hour, this.minute] = this.ketQua.giaTri.split(/[- :]/);
+                }
+            },
+            bamXem() {
+                this.xem();
+                if (this.laso && window.matchMedia('(max-width: 767px)').matches) {
+                    document.activeElement.blur(); // Đóng bàn phím
+                    this.$nextTick(() => document.getElementById('laso').scrollIntoView({behavior: 'smooth'}));
+                }
             },
             xem() {
-                this.laso = tuvi.LaSo.new(this.datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), tuvi.CachAnTuVi.from(this.cachAnTuVi));
+                this.daBamXem = true;
+                this.daGo = false;
+                if (!this.ketQua.giaTri) {
+                    this.laso = null;
+                    return;
+                }
+                this.datetime = this.ketQua.giaTri;
+                this.capNhatLuaChon();
+                this.chonNgayGio();
+                this.laso = this.lapLaSo(this.datetime);
                 this.matrix = Array.from({length: 4}, () => Array(4).fill(null));
                 this.matrix[0][0] = this.laso.getCungVi(tuvi.Chi.Tị);
                 this.matrix[0][1] = this.laso.getCungVi(tuvi.Chi.Ngọ);
@@ -486,16 +584,6 @@
                 this.matrix[3][2] = this.laso.getCungVi(tuvi.Chi.Tý);
                 this.matrix[3][3] = this.laso.getCungVi(tuvi.Chi.Hợi);
 
-                if (this.lich === "Dương") {
-                    this.year = this.laso.duongLich.year();
-                    this.month = this.laso.duongLich.month() + 1;
-                    this.day = this.laso.duongLich.date();
-                    this.hour = this.laso.duongLich.hour();
-                    this.minute = this.laso.duongLich.minute();
-                } else {
-                    // Lấy từ ngày âm đã nhập, vì từ 23 giờ amLich đã sang ngày hôm sau
-                    [this.year, this.month, this.day, this.hour, this.minute] = this.datetime.split(/[- :]/).map(Number);
-                }
                 console.log(JSON.stringify(this.laso));
 
                 const url = new URL(window.location.href);
@@ -505,9 +593,6 @@
                 url.searchParams.set('l', this.loaiAmLich);
                 url.searchParams.set('t', this.cachAnTuVi);
                 history.pushState(null, document.title, url.toString());
-            },
-            toggleGioiTinh() {
-                this.gioiTinh = this.gioiTinh == "Nam" ? "Nữ" : "Nam";
             },
             downloadImg() {
                 html2canvas(document.querySelector("#laso")).then(canvas => {
@@ -520,11 +605,6 @@
                     document.body.appendChild(canvas);
                 });
 
-            },
-            bindData: {
-                ['@click']() {
-                    this.xem();
-                },
             },
             getJson: {
                 ['@click']() {
