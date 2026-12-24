@@ -5,6 +5,7 @@ import 'moment-lunar';
 import {AmLich, HoaGiap, NgayThangNam} from "../core/Lich";
 import {Moment} from "moment";
 import {NguHanh} from "../core/NguHanh";
+import {LoaiAmLich} from "../core/LoaiAmLich";
 import {ChinhTinh, PhuTinh, TinhDau} from "./TinhDau";
 import {AmDuong, CatHung, GioiTinh} from "../core/AmDuong";
 
@@ -25,7 +26,8 @@ export class LaSo {
 
     public static new(inputDateTime: any,
                       gioiTinh = GioiTinh.Nam,
-                      lich = AmDuong.Dương): LaSo {
+                      lich = AmDuong.Dương,
+                      loaiAmLich = LoaiAmLich.Việt_Nam): LaSo {
         let laso = new LaSo();
         laso._gioiTinh = gioiTinh;
 
@@ -33,21 +35,21 @@ export class LaSo {
             ? inputDateTime.clone().utcOffset(0, true)
             : moment.utc(inputDateTime, "YYYY-MM-DD HH:mm");
 
-        laso.duongLich = lich === AmDuong.Dương ? _momentObj : LaSo.doiSangDuongLich(_momentObj);
-        laso.amLich = new AmLich(laso.duongLich);
+        laso.duongLich = lich === AmDuong.Dương ? _momentObj : LaSo.doiSangDuongLich(_momentObj, loaiAmLich);
+        laso.amLich = new AmLich(laso.duongLich, AmDuong.Dương, loaiAmLich);
 
         this.anLaSo(laso);
 
         return laso;
     }
 
-    private static doiSangDuongLich(amLich: Moment): Moment {
+    private static doiSangDuongLich(amLich: Moment, loaiAmLich: LoaiAmLich): Moment {
         // Ngày âm như 30/2 không hợp lệ với Moment, khi đó lấy lại các số đã nhập.
         let [nam, thang, ngay, gio = 0, phut = 0] = amLich.isValid()
             ? amLich.toArray()
             : amLich.parsingFlags().parsedDateParts;
 
-        return new NgayThangNam(nam, thang, ngay).sangDuongLich()
+        return new NgayThangNam(nam, thang, ngay).sangDuongLich(loaiAmLich)
             .ghiVao(moment.utc({hour: gio, minute: phut}));
     }
 

@@ -4,6 +4,12 @@ import * as moment from "moment";
 import {Moment} from "moment";
 import 'moment-lunar';
 import {AmDuong} from "./AmDuong";
+import {LoaiAmLich} from "./LoaiAmLich";
+import {findJuliusDay} from "./JuliusDay";
+import {amVietSangDuong, duongSangAmViet} from "./LichViet";
+
+// Việt Nam dùng múi giờ UTC+7 để tính âm lịch từ 1/1/1968, trước đó giống lịch Trung Quốc
+const LICH_VIET_TU = findJuliusDay(1968, 1, 1);
 
 /**
  * Ngày tháng năm thuần, dùng thay cho Moment khi đổi lịch bằng moment-lunar.
@@ -20,11 +26,22 @@ export class NgayThangNam {
         return new NgayThangNam(m.year(), m.month(), m.date());
     }
 
-    public sangAmLich(): NgayThangNam {
+    public sangAmLich(loaiAmLich = LoaiAmLich.Việt_Nam): NgayThangNam {
+        let julius = findJuliusDay(this._year, this._month + 1, this._date);
+        if (loaiAmLich === LoaiAmLich.Việt_Nam && julius >= LICH_VIET_TU) {
+            let {ngay, thang, nam} = duongSangAmViet(julius, this._year);
+            return new NgayThangNam(nam, thang - 1, ngay);
+        }
         return (moment.fn as any).lunar.call(new NgayThangNam(this._year, this._month, this._date));
     }
 
-    public sangDuongLich(): NgayThangNam {
+    public sangDuongLich(loaiAmLich = LoaiAmLich.Việt_Nam): NgayThangNam {
+        if (loaiAmLich === LoaiAmLich.Việt_Nam) {
+            let julius = amVietSangDuong({ngay: this._date, thang: this._month + 1, nam: this._year});
+            if (julius >= LICH_VIET_TU) {
+                return NgayThangNam.tuMoment(moment.utc([1968, 0, 1]).add(julius - LICH_VIET_TU, 'days'));
+            }
+        }
         return (moment.fn as any).solar.call(new NgayThangNam(this._year, this._month, this._date));
     }
 
@@ -70,16 +87,18 @@ export class NgayThangNam {
 
 export class AmLich {
     private _julianDay: number;
+    private _loaiAmLich: LoaiAmLich;
     private _dateTime: Moment;
     private _nam: HoaGiapVal;
     private _thang: HoaGiapVal;
     private _ngay: HoaGiapVal;
     private _gio: HoaGiapVal;
 
-    constructor(dateTime: Moment, lich = AmDuong.Dương) {
+    constructor(dateTime: Moment, lich = AmDuong.Dương, loaiAmLich = LoaiAmLich.Việt_Nam) {
+        this._loaiAmLich = loaiAmLich;
         let _duongLich = lich === AmDuong.Dương
             ? dateTime.clone()
-            : NgayThangNam.tuMoment(dateTime).sangDuongLich().ghiVao(dateTime);
+            : NgayThangNam.tuMoment(dateTime).sangDuongLich(loaiAmLich).ghiVao(dateTime);
 
         // Từ 23 giờ là giờ Tý của ngày hôm sau. Phải cộng ngày trên dương lịch,
         // vì tháng âm không có cùng số ngày với tháng dương.
@@ -87,7 +106,7 @@ export class AmLich {
             _duongLich.add(1, 'days');
         }
 
-        let ngayAm = NgayThangNam.tuMoment(_duongLich).sangAmLich();
+        let ngayAm = NgayThangNam.tuMoment(_duongLich).sangAmLich(loaiAmLich);
         // Moment không biểu diễn được 30/2 âm lịch, nên ngày tháng năm âm phải lấy từ ngayAm.
         this._dateTime = ngayAm.ghiVao(_duongLich);
         this._julianDay = findJuliusDay(_duongLich.year(), _duongLich.month() + 1, _duongLich.date());
@@ -168,6 +187,10 @@ export class AmLich {
             case 0:
                 return Can.Mậu;
         }
+    }
+
+    get loaiAmLich(): LoaiAmLich {
+        return this._loaiAmLich;
     }
 
     get dateTime(): Moment {
@@ -427,19 +450,4 @@ class HoaGiapVal {
         this.hoaGiap.chi = value;
     }
 
-}
-
-export function findJuliusDay(year: number, month: number, day: number): number {
-    let a = Math.floor((14 - month) / 12);
-    let y = year + 4800 - a;
-    let m = month + 12 * a - 3;
-    let juliusDay = day
-        + Math.floor((153 * m + 2) / 5)
-        + 365 * y + Math.floor(y / 4) - Math.floor(y / 100)
-        + Math.floor(y / 400) - 32045;
-    if (juliusDay < 2299161) {
-        juliusDay = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
-    }
-
-    return juliusDay;
 }

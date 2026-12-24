@@ -3,6 +3,7 @@ import { Chi } from "./Chi";
 import { Moment } from "moment";
 import 'moment-lunar';
 import { AmDuong } from "./AmDuong";
+import { LoaiAmLich } from "./LoaiAmLich";
 /**
  * Ngày tháng năm thuần, dùng thay cho Moment khi đổi lịch bằng moment-lunar.
  *
@@ -15,8 +16,8 @@ export declare class NgayThangNam {
     private _date;
     constructor(_year: number, _month: number, _date: number);
     static tuMoment(m: Moment): NgayThangNam;
-    sangAmLich(): NgayThangNam;
-    sangDuongLich(): NgayThangNam;
+    sangAmLich(loaiAmLich?: LoaiAmLich): NgayThangNam;
+    sangDuongLich(loaiAmLich?: LoaiAmLich): NgayThangNam;
     ghiVao(m: Moment): Moment;
     isLeanMonth(): boolean;
     year(): number;
@@ -28,18 +29,20 @@ export declare class NgayThangNam {
 }
 export declare class AmLich {
     private _julianDay;
+    private _loaiAmLich;
     private _dateTime;
     private _nam;
     private _thang;
     private _ngay;
     private _gio;
-    constructor(dateTime: Moment, lich?: AmDuong);
+    constructor(dateTime: Moment, lich?: AmDuong, loaiAmLich?: LoaiAmLich);
     private xacDinhCanChiNam;
     private xacDinhCanChiThang;
     private xacDinhCanChiNgay;
     private xacDinhCanChiGio;
     static xacDinhCanGioTy(canNgay: Can): Can;
     static xacDinhCanThangGieng(nam: number): Can;
+    get loaiAmLich(): LoaiAmLich;
     get dateTime(): Moment;
     set dateTime(value: Moment);
     get nam(): HoaGiapVal;
@@ -140,5 +143,4 @@ declare class HoaGiapVal {
     get chi(): Chi;
     set chi(value: Chi);
 }
-export declare function findJuliusDay(year: number, month: number, day: number): number;
 export {};

@@ -4,6 +4,7 @@ import * as moment from "moment";
 import 'moment-lunar';
 import { AmLich } from "../core/Lich";
 import { NguHanh } from "../core/NguHanh";
+import { LoaiAmLich } from "../core/LoaiAmLich";
 import { ChinhTinh, PhuTinh, TinhDau } from "./TinhDau";
 import { AmDuong, GioiTinh } from "../core/AmDuong";
 export declare class LaSo {
@@ -15,7 +16,7 @@ export declare class LaSo {
     private _cungList;
     private _gioiTinh;
     constructor();
-    static new(inputDateTime: any, gioiTinh?: GioiTinh, lich?: AmDuong): LaSo;
+    static new(inputDateTime: any, gioiTinh?: GioiTinh, lich?: AmDuong, loaiAmLich?: LoaiAmLich): LaSo;
     private static doiSangDuongLich;
     getCungVi(chi: Chi): Cung;
     getCungChuc(cungChuc: CungChuc): Cung;

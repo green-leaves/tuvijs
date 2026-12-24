@@ -102,6 +102,13 @@
                 <input id="link-checkbox" type="checkbox" x-model="tuhoa" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600">
                 <label for="link-checkbox" class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">Tứ Hóa Phái</label>
             </div>
+            <div class="flex items-center mb-2 ml-auto" title="Từ 1968, lịch Việt Nam tính theo UTC+7, lịch Trung Quốc theo UTC+8. Miền Nam trước 1975 dùng UTC+8.">
+                <label for="loai-am-lich" class="mr-2 text-sm font-medium text-gray-900">Âm lịch</label>
+                <select id="loai-am-lich" x-model="loaiAmLich" x-on:change="laso && xem()" class="bg-gray-200 border border-gray-200 text-gray-700 text-sm py-1 px-2 rounded focus:outline-none focus:bg-white focus:border-gray-500">
+                    <option>Việt Nam</option>
+                    <option>Trung Quốc</option>
+                </select>
+            </div>
         </div>
         <div class="flex flex-wrap -mx-3 mb-2">
             <div class="w-full md:w-1/5 px-3 mb-2 md:mb-0">
@@ -421,6 +428,7 @@
                 this.datetime = this.d != null ? this.d : this.datetime;
                 this.gioiTinh = this.s != null ? this.s : this.gioiTinh;
                 this.lich = this.c != null ? this.c : this.lich;
+                this.loaiAmLich = this.l != null ? this.l : this.loaiAmLich;
                 if (this.d != null) {
                     this.xem();
                 }
@@ -428,6 +436,7 @@
             d: new URLSearchParams(location.search).get('d'),
             s: new URLSearchParams(location.search).get('s'),
             c: new URLSearchParams(location.search).get('c'),
+            l: new URLSearchParams(location.search).get('l'),
             laso: null,
             matrix: null,
             year: currentYear,
@@ -437,13 +446,14 @@
             minute: currentMinute,
             gioiTinh: 'Nam',
             lich: 'Dương',
+            loaiAmLich: 'Việt Nam',
             tuhoa: false,
             datetime: `${currentYear}-${currentMonth}-${currentDay} ${currentHour}:${currentMinute}`,
             onDateTimeChange() {
                 this.datetime = `${this.year}-${pad00(this.month)}-${pad00(this.day)} ${pad00(this.hour)}:${pad00(this.minute)}`;
             },
             xem() {
-                this.laso = tuvi.LaSo.new(this.datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich));
+                this.laso = tuvi.LaSo.new(this.datetime, tuvi.GioiTinh.from(this.gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich));
                 this.matrix = Array.from({length: 4}, () => Array(4).fill(null));
                 this.matrix[0][0] = this.laso.getCungVi(tuvi.Chi.Tị);
                 this.matrix[0][1] = this.laso.getCungVi(tuvi.Chi.Ngọ);
@@ -469,11 +479,8 @@
                     this.hour = this.laso.duongLich.hour();
                     this.minute = this.laso.duongLich.minute();
                 } else {
-                    this.year = this.laso.amLich.year();
-                    this.month = this.laso.amLich.month() + 1;
-                    this.day = this.laso.amLich.date();
-                    this.hour = this.laso.amLich.hour();
-                    this.minute = this.laso.amLich.minute();
+                    // Lấy từ ngày âm đã nhập, vì từ 23 giờ amLich đã sang ngày hôm sau
+                    [this.year, this.month, this.day, this.hour, this.minute] = this.datetime.split(/[- :]/).map(Number);
                 }
                 console.log(JSON.stringify(this.laso));
 
@@ -481,6 +488,7 @@
                 url.searchParams.set('d', this.datetime);
                 url.searchParams.set('s', this.gioiTinh);
                 url.searchParams.set('c', this.lich);
+                url.searchParams.set('l', this.loaiAmLich);
                 history.pushState(null, document.title, url.toString());
             },
             toggleGioiTinh() {
