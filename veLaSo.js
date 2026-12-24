@@ -112,7 +112,7 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
         viet(sao.ten, x, y + DONG * i + DONG / 2, sao);
     });
 
-    // Tuần, Triệt nằm giữa cung, cạnh nhau nếu cùng cung
+    // Tuần, Triệt nằm giữa, sát trên hàng can chi, cạnh nhau nếu cùng cung
     const veTuanTriet = (ds, giua, y) => {
         const CACH = 8;
         let x = giua - ds.reduce((tong, sao) => tong + sao.rong + 8, CACH * (ds.length - 1)) / 2;
@@ -136,11 +136,12 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
         const yPhuTinh = y + 8 + DONG * 2;
         vePhuTinh(tot, x + DEM, yPhuTinh);
         vePhuTinh(xau, x + rongCung - DEM - rongNhat(xau), yPhuTinh);
-        veTuanTriet(tuanTriet, giua, yPhuTinh + DONG * Math.max(tot.length, xau.length));
 
         const yChan = y + caoHang[h] - CHAN_CUNG / 2;
+        const yTuanTriet = y + caoHang[h] - CHAN_CUNG - DONG;
+        veTuanTriet(tuanTriet, giua, yTuanTriet);
         if (tuHoa) {
-            const yTuHoa = y + caoHang[h] - CHAN_CUNG - 4 - DONG_TU_HOA * 4;
+            const yTuHoa = (tuanTriet.length ? yTuanTriet : yTuanTriet + DONG) - 4 - DONG_TU_HOA * 4;
             TU_HOA.forEach(([hoa, mau], i) => viet(`${hoa} - ${cung.tuHoaPhiTinh[i].name}`,
                 x + DEM, yTuHoa + DONG_TU_HOA * (i + 0.5), {font: chu(false, 14), mau}));
         }

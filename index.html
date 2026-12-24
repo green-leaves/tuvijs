@@ -89,11 +89,20 @@
             padding-bottom: 12px;
         }
 
+        /* Nằm sát trên hàng can chi ở đáy cung */
         .tuan-triet {
-            clear: both;
+            position: absolute;
+            bottom: calc(1.5em + 6px);
+            left: 0;
+            width: 100%;
             display: flex;
             justify-content: center;
             gap: 8px;
+        }
+
+        /* Chừa chỗ để Tuần, Triệt không đè lên các sao */
+        .co-tuan-triet {
+            padding-bottom: 1.75em;
         }
 
         /* iOS tự phóng to trang khi chữ trong ô nhập nhỏ hơn 16px */
@@ -312,7 +321,7 @@
                             <td :colspan="matrix[row - 1][col - 1] == 'merged' ? 2 : 1"
                                 :rowspan="matrix[row - 1][col - 1] == 'merged' ? 2 : 1">
                                 <template x-if="matrix[row - 1][col - 1].cungChuc != null">
-                                    <div>
+                                    <div :class="matrix[row - 1][col - 1].phuTinhTot.some(laTuanTriet) && 'co-tuan-triet'">
                                         <div class="font-bold text-center">
                                             <span x-html="matrix[row - 1][col - 1].cungChuc.name"></span>
                                             <template x-if="matrix[row - 1][col - 1].cungThan"><span>(Thân)</span>
@@ -341,11 +350,6 @@
                                                     <div :class="setPhuTinhClass(satTinh)" x-html="satTinh.name"></div>
                                                 </template>
                                             </div>
-                                            <div class="tuan-triet">
-                                                <template x-for="sao in matrix[row - 1][col - 1].phuTinhTot.filter(laTuanTriet)">
-                                                    <span :class="setPhuTinhClass(sao)" x-html="sao.name"></span>
-                                                </template>
-                                            </div>
                                         </div>
 
                                         <div id="tu-hoa-phi-tinh" x-show="tuhoa" class="clearfix phu-tinh text-sm mb-5 flex justify-between px-2">
@@ -361,6 +365,12 @@
                                             <div>
                                                 <span x-html="'Kỵ- ' + matrix[row - 1][col - 1].tuHoaPhiTinh[3].name"></span>
                                             </div>
+                                        </div>
+
+                                        <div class="tuan-triet">
+                                            <template x-for="sao in matrix[row - 1][col - 1].phuTinhTot.filter(laTuanTriet)">
+                                                <span :class="setPhuTinhClass(sao)" x-html="sao.name"></span>
+                                            </template>
                                         </div>
 
                                         <div class="absolute bottom-0 text-center flex justify-between px-2">
