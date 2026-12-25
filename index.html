@@ -7,14 +7,21 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
 
-        // Liên kết cũ ghi giới tính là "s", Google Analytics tưởng đó là từ khóa tìm kiếm và ghi lại, nên đổi thành "g"
+        // Đổi liên kết cũ sang cách ghi mới
         {
             const url = new URL(location.href);
+            // Giới tính từng ghi là "s", Google Analytics tưởng đó là từ khóa tìm kiếm và ghi lại
             if (url.searchParams.has('s')) {
                 url.searchParams.set('g', url.searchParams.get('s'));
                 url.searchParams.delete('s');
-                history.replaceState(null, '', url.toString());
             }
+            // Cách an Tử Vi từng ghi nguyên cả câu
+            const cachAnTuVi = {
+                'Kê Mã Trư Long Ngưu Hổ': 'truyen-thong',
+                'Kê Trư Mã Long Ngưu Hổ': 'thu-nghiem',
+            }[url.searchParams.get('t')];
+            if (cachAnTuVi) url.searchParams.set('t', cachAnTuVi);
+            if (url.href !== location.href) history.replaceState(null, '', url.toString());
         }
 
         // Ngày sinh và giới tính nằm trong địa chỉ trang, không gửi cho Google Analytics
@@ -300,11 +307,11 @@
         <div class="flex items-center mb-2" role="radiogroup" aria-label="Cách an sao Tử Vi">
             <span class="mr-3 text-sm font-medium text-gray-900">An Tử Vi</span>
             <label class="flex items-center mr-4 text-sm text-gray-900" title="Kê Mã Trư Long Ngưu Hổ">
-                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-truyen-thong" value="Kê Mã Trư Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="capNhat()" class="mr-1 w-4 h-4">
+                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-truyen-thong" value="truyen-thong" x-model="cachAnTuVi" x-on:change="capNhat()" class="mr-1 w-4 h-4">
                 Truyền thống
             </label>
             <label class="flex items-center mr-4 text-sm text-gray-900" title="Kê Trư Mã Long Ngưu Hổ">
-                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-thu-nghiem" value="Kê Trư Mã Long Ngưu Hổ" x-model="cachAnTuVi" x-on:change="capNhat()" class="mr-1 w-4 h-4">
+                <input type="radio" name="cach-an-tu-vi" id="an-tu-vi-thu-nghiem" value="thu-nghiem" x-model="cachAnTuVi" x-on:change="capNhat()" class="mr-1 w-4 h-4">
                 Thử nghiệm
             </label>
         </div>
@@ -655,6 +662,12 @@
         return String(str).padStart(2, '0');
     }
 
+    // Giá trị của tham số "t" trên địa chỉ trang
+    const CACH_AN_TU_VI = {
+        'truyen-thong': tuvi.CachAnTuVi.Kê_Mã_Trư,
+        'thu-nghiem': tuvi.CachAnTuVi.Kê_Trư_Mã,
+    };
+
     document.addEventListener('alpine:init', () => {
         Alpine.data('app', () => ({
             init() {
@@ -664,12 +677,13 @@
             // Đặt lại lá số theo địa chỉ trang: khi mở liên kết và khi bấm nút Back, Forward của trình duyệt
             docDiaChi() {
                 const thamSo = new URLSearchParams(location.search);
-                this.lich = thamSo.get('c') || this.lich;
-                this.loaiAmLich = thamSo.get('l') || this.loaiAmLich;
-                this.cachAnTuVi = thamSo.get('t') || this.cachAnTuVi;
                 this.daBamXem = false;
                 this.laso = null;
                 if (thamSo.get('d') != null) {
+                    // Liên kết thiếu tham số thì dùng mặc định, không dùng lựa chọn đang có trên trang
+                    this.lich = thamSo.get('c') || 'Dương';
+                    this.loaiAmLich = thamSo.get('l') || 'Việt Nam';
+                    this.cachAnTuVi = thamSo.get('t') in CACH_AN_TU_VI ? thamSo.get('t') : 'truyen-thong';
                     this.gioiTinh = ['Nam', 'Nữ'].find(gioiTinh => gioiTinh === (thamSo.get('g') || thamSo.get('s'))) || null;
                     this.nhap = thamSo.get('d');
                     this.lapTuDauVao();
@@ -686,7 +700,7 @@
             gioiTinh: null,
             lich: 'Dương',
             loaiAmLich: 'Việt Nam',
-            cachAnTuVi: 'Kê Mã Trư Long Ngưu Hổ',
+            cachAnTuVi: 'truyen-thong',
             tuhoa: false,
             // Nội dung ô nhập, viết tự do. datetime là ngày giờ đã đọc được, dạng YYYY-MM-DD HH:mm
             nhap: `${currentDay}/${currentMonth}/${currentYear} ${currentHour}:${currentMinute}`,
@@ -721,7 +735,7 @@
                 ];
             },
             lapLaSo(datetime, gioiTinh) {
-                return tuvi.LaSo.new(datetime, tuvi.GioiTinh.from(gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), tuvi.CachAnTuVi.from(this.cachAnTuVi));
+                return tuvi.LaSo.new(datetime, tuvi.GioiTinh.from(gioiTinh), tuvi.AmDuong.from(this.lich), tuvi.LoaiAmLich.from(this.loaiAmLich), CACH_AN_TU_VI[this.cachAnTuVi]);
             },
             onNhap(event) {
                 const input = event.target;
