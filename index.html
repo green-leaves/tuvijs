@@ -151,13 +151,10 @@
 
         /* Nằm sát trên hàng can chi ở đáy cung */
         .tuan-triet {
-            position: absolute;
-            bottom: calc(1.5em + 6px);
-            left: 0;
-            width: 100%;
             display: flex;
             justify-content: center;
             gap: 8px;
+            margin-bottom: 4px;
         }
 
         /* Chừa chỗ để Tuần, Triệt không đè lên các sao */
@@ -264,6 +261,19 @@
 
             #laso #thien-ban td {
                 padding: 3px;
+            }
+        }
+
+        /* Ô quá hẹp cho cả ba mục trên một hàng (dài nhất là "Thân Nhâm Thân 116"), nên can chi có dòng riêng */
+        @media (max-width: 479px) {
+            #laso .hang-can-chi {
+                flex-wrap: wrap;
+                white-space: nowrap;
+            }
+
+            #laso .hang-can-chi .can-chi {
+                order: -1;
+                width: 100%;
             }
         }
     </style>
@@ -445,7 +455,8 @@
                                             <div>
                                                 <template x-for="chinhTinh in matrix[row - 1][col - 1].chinhTinh"
                                                           :key="chinhTinh.name">
-                                                    <span class="" x-html="chinhTinh.name + ' '"></span>
+                                                    <!-- Dấu cách không ngắt, để chỉ xuống dòng giữa hai sao, không ngắt giữa tên một sao -->
+                                                    <span class="" x-html="chinhTinh.name.replace(/ /g, '\u00a0') + ' '"></span>
                                                 </template>
                                                 <template x-if="matrix[row - 1][col - 1].chinhTinh.length == 0">
                                                     <span class="" x-html="'&nbsp;'"></span>
@@ -483,16 +494,17 @@
                                             </div>
                                         </div>
 
-                                        <div class="tuan-triet">
-                                            <template x-for="sao in matrix[row - 1][col - 1].phuTinhTot.filter(laTuanTriet)">
-                                                <span :class="setPhuTinhClass(sao)" x-html="sao.name"></span>
-                                            </template>
-                                        </div>
-
-                                        <div class="absolute bottom-0 text-center flex justify-between px-2">
-                                            <span x-html="matrix[row - 1][col - 1].tieuVan.name"></span>
-                                            <span x-html="matrix[row - 1][col - 1].can.name + ' ' + matrix[row - 1][col - 1].chi.name"></span>
-                                            <span x-html="matrix[row - 1][col - 1].daiVan"></span>
+                                        <div class="absolute bottom-0">
+                                            <div class="tuan-triet">
+                                                <template x-for="sao in matrix[row - 1][col - 1].phuTinhTot.filter(laTuanTriet)">
+                                                    <span :class="setPhuTinhClass(sao)" x-html="sao.name"></span>
+                                                </template>
+                                            </div>
+                                            <div class="hang-can-chi text-center flex justify-between px-2">
+                                                <span x-html="matrix[row - 1][col - 1].tieuVan.name"></span>
+                                                <span class="can-chi" x-html="matrix[row - 1][col - 1].can.name + ' ' + matrix[row - 1][col - 1].chi.name"></span>
+                                                <span x-html="matrix[row - 1][col - 1].daiVan"></span>
+                                            </div>
                                         </div>
                                     </div>
                                 </template>
