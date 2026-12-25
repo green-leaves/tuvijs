@@ -44,11 +44,6 @@ Worth adding:
 - Highlight the current đại vận.
 - Optional name, shown in the centre of the chart and on the saved image, but not in the link.
 
-## Packaging
-
-- `dist/tuvijs.js` needs a global `window`, so the package cannot be loaded in plain Node.
-- The build scripts use `set`, so they only work on Windows.
-
 ## Ideas
 
 - Note next to the birth time field: enter the local clock time at the place of birth, and subtract

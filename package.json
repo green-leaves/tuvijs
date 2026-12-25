@@ -3,9 +3,10 @@
   "version": "1.0.1",
   "description": "Lap la so tu vi",
   "main": "./dist/tuvijs.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "set NODE_OPTIONS=--openssl-legacy-provider && webpack --mode production",
-    "build:dev": "set NODE_OPTIONS=--openssl-legacy-provider && webpack --mode development",
+    "build": "node --openssl-legacy-provider node_modules/webpack/bin/webpack.js --mode production",
+    "build:dev": "node --openssl-legacy-provider node_modules/webpack/bin/webpack.js --mode development",
     "css": "node scripts/tao-css.js",
     "test": "jest"
   },

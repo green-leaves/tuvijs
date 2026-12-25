@@ -13,6 +13,8 @@ module.exports = {
         filename: 'tuvijs.js',
         library: "tuvi",
         libraryTarget: "umd",
+        // Mặc định webpack 4 ghi thẳng "window" nên không nạp được trong Node
+        globalObject: "typeof self !== 'undefined' ? self : this",
         path: DIST_DIR
     },
     externals: {
