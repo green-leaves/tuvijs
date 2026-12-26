@@ -79,7 +79,10 @@
             border-top: 2px solid var(--muc);
         }
 
-        .theo-doi { margin-top: 1.1rem; font-weight: 600; }
+        /* Câu của mọi lựa chọn nằm chồng lên nhau, chỉ hiện một câu. Chỗ luôn đủ cho câu dài nhất nên trang không co giãn */
+        .theo-doi { display: grid; margin-top: 1.1rem; font-weight: 600; }
+        .theo-doi > span { grid-area: 1 / 1; visibility: hidden; }
+        .theo-doi > .hien { visibility: visible; }
 
         /* ---------- Bước 3: công thức và hàng số cũ, số mới ---------- */
         .cong-thuc {
@@ -353,9 +356,6 @@
             }
 
             .buoc > .ban, .so-sanh figure { width: 100%; max-width: 28rem; }
-
-            /* Lời dài ngắn khác nhau theo can, chừa sẵn chỗ để trang không nhảy khi chọn can khác */
-            .theo-doi { min-height: 3.1em; }
 
             .so-sanh { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
             .mui-ten { width: 2rem; margin-left: 1rem; transform: rotate(90deg); }
@@ -653,7 +653,7 @@
             luat: 'Phép Nạp Giáp cho biết mỗi quẻ nhận can nào. Đọc bảng từ trái sang phải, từ trên xuống dưới, ta gặp lần lượt Giáp, Ất, Bính tới Tân. Hai can cuối là Nhâm và Quý quay về Càn và Khôn.',
             them: BANG_NAP_GIAP,
             ban: {pha: 'can'},
-            theoDoi: c => hai(c).length === 2 ? `Quẻ ${c.que} nhận hai can, ${hai(c).map(k => k.can).join(' và ')}, nên ô tách làm đôi. Ta theo dõi ${c.can}.`
+            theoDoi: c => hai(c).length === 2 ? `Quẻ ${c.que} nhận ${hai(c).map(k => k.can).join(' và ')}. Ta theo dõi ${c.can}.`
                 : `Quẻ ${c.que} nhận can ${c.can}.`,
         },
         {
@@ -689,6 +689,8 @@
     };
 
     const MUI_TEN = '<svg class="mui-ten" viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M0 12h52M42 2l11 10-11 10"/></svg>';
+    const chongCau = (o, cacCau) => { o.innerHTML = cacCau.map(cau => `<span>${cau}</span>`).join(''); };
+    const hienCau = (o, i) => [...o.children].forEach((cau, k) => cau.classList.toggle('hien', k === i));
     const cacBan = BUOC.map((buoc, i) => {
         const phan = document.createElement('section');
         phan.className = 'buoc' + (buoc.truoc ? ' hai-ban' : '');
@@ -699,7 +701,9 @@
                 <figure><figcaption><b>Sau:</b> mười hai cung</figcaption>${khungBan('Bàn mười hai cung')}</figure></div>` : khungBan(`Bàn sau bước ${i + 1}`));
         $('cac-buoc').append(phan);
         const ban = [...phan.querySelectorAll('.ban')].map(goc => new Ban(goc, theoDoi));
-        return {buoc, loi: phan.querySelector('.theo-doi'), ban};
+        const loi = phan.querySelector('.theo-doi');
+        chongCau(loi, CAN.map(buoc.theoDoi));
+        return {buoc, loi, ban};
     });
     // Số 1, số 9, quẻ Càn, quẻ Khôn ứng với hai can. Bấm mà không chỉ rõ can nào thì giữ can đang theo dõi, hoặc lấy can đầu
     const theoDoiNhom = loc => {
@@ -727,7 +731,7 @@
             o.querySelectorAll('button').forEach(nut => nut.setAttribute('aria-pressed', nut.dataset.can ? nut.dataset.can === can : o.dataset.que === c.que));
         });
         for (const {buoc, loi, ban} of cacBan) {
-            loi.textContent = buoc.theoDoi(c);
+            hienCau(loi, CAN.indexOf(c));
             (buoc.truoc ? [buoc.truoc, buoc.ban] : [buoc.ban]).forEach((trangThai, i) => ban[i].ve(trangThai, chon));
         }
     }
@@ -735,11 +739,15 @@
     const banThu = new Ban($('ban-thu'), () => {});
     const nutDoi = DOI.map(doi => nutBam(doi.ten, $('lua-chon'), () => thuDoi(doi)));
 
+    chongCau($('ket-qua'), DOI.map(({cach, noi}) => {
+        const so = soKhop({...CACH_GOC, ...cach});
+        return `${noi}: ${so === 10 ? 'cả mười can đều khớp.' : so ? `chỉ còn ${so} can khớp.` : 'không can nào khớp.'}`;
+    }));
+
     function thuDoi(doi) {
-        const cach = {...CACH_GOC, ...doi.cach}, so = soKhop(cach);
         nutDoi.forEach((nut, i) => nut.setAttribute('aria-pressed', DOI[i] === doi));
-        banThu.ve({pha: 'ket', cach, diem: true}, null);
-        $('ket-qua').textContent = `${doi.noi}: ${so === 10 ? 'cả mười can đều khớp.' : so ? `chỉ còn ${so} can khớp.` : 'không can nào khớp.'}`;
+        banThu.ve({pha: 'ket', cach: {...CACH_GOC, ...doi.cach}, diem: true}, null);
+        hienCau($('ket-qua'), DOI.indexOf(doi));
     }
 
     $('so-cach').textContent = `Thử cả ${CAC_CACH.length} cách xoay, lật và đổi chỗ can, chỉ có ${CAC_CACH.filter(cach => soKhop(cach) === 10).length} cách khớp đủ mười can.`;
