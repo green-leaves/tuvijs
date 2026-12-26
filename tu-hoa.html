@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hóa Lộc từ Lạc Thư và Nạp Giáp</title>
-    <meta name="description" content="Dựng lại bảng Hóa Lộc của mười thiên can từ Lạc Thư, Bát Quái Tiên Thiên và Nạp Giáp, từng bước một.">
+    <meta name="description" content="Dựng lại bảng Hóa Lộc của mười thiên can từ Lạc Thư, Bát Quái Tiên Thiên và Nạp Giáp, từng bước một, rồi từ Hóa Lộc suy ra Hóa Quyền.">
     <!-- Trang tự có nền tối. Tiện ích nền tối sẽ làm ô tô kín lẫn với ô thường -->
     <meta name="color-scheme" content="light dark">
     <meta name="darkreader-lock">
@@ -95,6 +95,8 @@
         }
 
         .cong-thuc svg { width: .8rem; height: 5.4rem; flex: none; }
+        .cong-thuc svg.thap { height: 3.6rem; }
+        .cong-thuc sub { font-size: .75em; line-height: 0; }
         .cong-thuc .nhanh { display: grid; grid-template-columns: auto auto; gap: 0 1.5rem; line-height: 1.8rem; }
 
         .hang-so {
@@ -345,6 +347,134 @@
         .ghi-chu { grid-column: 1 / -1; font-size: 1rem; color: var(--xam); }
         .ghi-chu p + p { margin-top: .4rem; }
 
+        /* ---------- Phần hai: từ Hóa Lộc sang Hóa Quyền ---------- */
+        .mo-phan { margin-top: 3.5rem; padding-top: 2.5rem; border-top: 8px solid var(--muc); }
+        .mo-phan h2 { font-size: clamp(1.7rem, 3.8vw, 2.5rem); }
+        .mo-phan p { max-width: 42rem; }
+        .mo-phan + .buoc { border-top: 0; margin-top: 0; }
+        .buoc p + p { margin-top: .6rem; }
+
+        #hoa-quyen button { cursor: pointer; }
+        #hoa-quyen [data-can]:focus-visible { outline: 3px solid var(--xam); outline-offset: 2px; }
+        #hoa-quyen .dang-chon { background: var(--muc); color: var(--giay); }
+
+        /* Sao cùng cặp với sao đang theo dõi: viền dày */
+        .o.cung-cap { box-shadow: 0 0 0 .5cqw var(--muc), inset 0 0 0 .3cqw var(--muc); }
+        .bang-cap .cung-cap { box-shadow: inset 0 0 0 3px var(--muc); }
+        .tam.cap b { font-size: 6cqw; }
+
+        .bang-tra.bang-cap td { width: 46%; }
+        .bang-cap thead th { padding-left: 0; }
+        .bang-cap thead th:last-child { padding-right: 0; text-align: right; }
+        .bang-cap button { display: block; width: 100%; min-height: 2.75rem; padding: .35rem .4rem; }
+        .bang-cap button > * { display: block; }
+        .bang-cap button span { font-size: .9375rem; }
+        .bang-tra.bang-cap .so-lui { width: 8%; padding: 0; border: 0; font-weight: 800; text-align: right; cursor: default; }
+        .bang-tra.bang-cap .so-lui:hover { box-shadow: none; }
+
+        /* Bước 9: vẫn là bảng ở bước 8, tách các ô ra để đường gấp khúc đi qua khe giữa chúng */
+        .zic-zac {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr) 2rem;
+            grid-template-rows: auto repeat(4, auto 1.6rem) auto;
+            line-height: 1.3;
+        }
+
+        .zic-zac .dau { padding-bottom: .4rem; color: var(--xam); font-size: .9375rem; }
+        .zic-zac .so-lui { align-self: center; text-align: right; font-weight: 800; }
+        .zic-zac .dau:last-of-type { text-align: right; }
+
+        .zic-zac button {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .45rem .5rem;
+            border: 2px solid var(--muc);
+            background: none;
+            color: inherit;
+            font: inherit;
+            line-height: 1.3;
+            text-align: left;
+        }
+
+        .zic-zac button b { display: block; font-weight: 800; }
+        .zic-zac .phu { display: block; font-size: .9375rem; }
+        .zic-zac .thu-tu { min-width: 1.2rem; font-weight: 800; font-size: 1.25rem; text-align: center; }
+        .zic-zac svg { display: block; justify-self: center; align-self: center; }
+        .zic-zac .ngang { width: 100%; height: 1.25rem; }
+        .zic-zac .doc { width: 1.25rem; height: 100%; }
+
+        /* Mỗi hàng là một can. Mũi tên chéo đưa sao Lộc của hàng trên xuống cột Quyền của hàng dưới */
+        .hang-dich { --cot: 4.25rem minmax(0, 1fr) 2.25rem minmax(0, 1fr); line-height: 1.2; }
+        .hang-dich > * { display: grid; grid-template-columns: var(--cot); width: 100%; }
+        .hang-dich .dau { padding-bottom: .4rem; color: var(--xam); font-size: .9375rem; align-items: end; }
+        .hang-dich .dau > * { padding: 0 .5rem; }
+        .hang-dich .dau > :first-child { padding-left: 0; }
+
+        .hang-dich button {
+            position: relative;
+            margin-top: -1px;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            line-height: 1.2;
+            text-align: left;
+        }
+
+        .hang-dich .o-dich { display: flex; flex-direction: column; justify-content: center; min-height: 2.6rem; padding: .2rem .5rem; border: 1px solid var(--vien-nhat); }
+        .hang-dich.nghia .o-dich { min-height: 3.25rem; }
+        .hang-dich .o-dich + .o-dich, .hang-dich .goc-dich .loc { margin-left: -1px; }
+        .hang-dich b { font-weight: 800; }
+        .hang-dich .can-dich { font-weight: 800; }
+        #hoa-quyen .hang-dich .dang-chon { background: none; color: inherit; }
+        .hang-dich .dang-chon .o-dich { border-color: var(--muc); background: var(--muc); color: var(--giay); }
+        .hang-dich .nguon, .hang-dich .tiep { box-shadow: inset 0 0 0 3px var(--muc); }
+        .nghia .phu { font-size: .9375rem; line-height: 1.25; }
+        .hang-dich .noi { position: relative; }
+        .noi svg { position: absolute; color: var(--xam); stroke-width: 1.5; }
+        .noi .ngang { left: 0; top: calc(50% - .75rem); width: 100%; height: 1rem; }
+        .noi .cheo-lui { left: 0; top: 68%; width: 100%; height: 66%; z-index: 1; }
+        .dang-chon .noi svg { color: var(--muc); stroke-width: 3.5; }
+        .hang-dich .goc-dich { display: grid; }
+        .hang-dich .goc-dich .chu-thich { grid-column: 3 / -1; align-self: center; padding-left: .9rem; color: var(--xam); font-size: .9375rem; }
+        .hang-dich .cheo { position: relative; }
+        .hang-dich .cheo svg { position: absolute; left: 0; top: calc(-1.3rem); width: 100%; height: 2.6rem; color: var(--xam); stroke-width: 1.25; }
+        .hang-dich .dang-chon .cheo svg { color: var(--muc); stroke-width: 3.5; }
+
+        /* ---------- Phần ba: vòng Lộc và Quyền ---------- */
+        .vong {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr);
+            grid-template-rows: minmax(6.5rem, auto) 2.75rem minmax(6.5rem, auto);
+        }
+
+        .vong > div { display: grid; place-content: center; padding: .6rem; border: 1px solid; text-align: center; line-height: 1.3; }
+        .vong > .chinh { border-width: 4px; }
+        .vong b { display: block; font-weight: 800; font-size: 1.375rem; }
+        .vong svg { width: 2.2rem; height: 2.2rem; place-self: center; }
+
+        .vong span, .doi-song td, .nghia .phu, blockquote p { text-wrap: balance; }
+
+        .chuoi { font-weight: 800; }
+        .chuoi span { display: inline-block; }
+        .chuoi sub { font-size: .7em; line-height: 0; }
+
+        .doi-song { width: 100%; margin-top: 1.1rem; border-collapse: collapse; text-align: left; line-height: 1.3; }
+        .doi-song th, .doi-song td { width: 28%; padding: .7rem .75rem; border-bottom: 1px solid var(--vien-nhat); vertical-align: top; }
+        .doi-song th:first-child { width: 16%; padding-left: 0; }
+        .doi-song thead th { padding-top: 0; font-weight: 400; font-size: .9375rem; color: var(--xam); }
+        .doi-song tbody th, .doi-song td:nth-child(3) { font-weight: 800; }
+
+        blockquote { margin: 0; padding: 1.5rem; border: 4px solid; font-weight: 600; font-size: 1.25rem; line-height: 1.45; }
+        blockquote [lang] { font-weight: 400; }
+
+        @media (hover: hover) {
+            .zic-zac button:not(.dang-chon):hover { box-shadow: inset 0 0 0 2px var(--muc); }
+            .hang-dich button:not(.dang-chon):hover b, .hang-dich button:not(.dang-chon):hover .can-dich { text-decoration: underline; text-underline-offset: .2em; }
+        }
+
         @media (max-width: 860px) {
             body { font-size: 1rem; }
             .trang { padding: 1.5rem 1rem 2.5rem; }
@@ -361,6 +491,35 @@
             .mui-ten { width: 2rem; margin-left: 1rem; transform: rotate(90deg); }
             .khau-quyet .nut { font-size: .8125rem; }
             .khau-quyet b { font-size: 1.0625rem; }
+            .vong, blockquote { max-width: 28rem; }
+            .vong b { font-size: 1.125rem; }
+            blockquote { padding: 1.1rem; font-size: 1.125rem; }
+
+            /* Tên lĩnh vực lên một dòng riêng để ba cột còn lại đủ rộng */
+            .doi-song thead th:first-child { display: none; }
+            .doi-song tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--vien-nhat); }
+            .doi-song tbody th { grid-column: 1 / -1; }
+            .doi-song th, .doi-song td, .doi-song th:first-child { width: auto; border: 0; padding: .2rem .5rem .6rem 0; }
+            .doi-song tbody th:first-child { padding: .6rem 0 0; }
+            .zic-zac .phu { font-size: .875rem; }
+        }
+
+        @media (max-width: 400px) {
+            .zic-zac { grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr) 1.6rem; }
+            .zic-zac button { gap: .3rem; padding: .4rem .3rem; }
+            .zic-zac button b { font-size: .9375rem; }
+            .zic-zac .phu { font-size: .8125rem; letter-spacing: -.01em; }
+            .zic-zac .thu-tu { font-size: 1.0625rem; min-width: 1.1rem; }
+            .hang-dich { --cot: 3.6rem minmax(0, 1fr) 1.75rem minmax(0, 1fr); font-size: .9375rem; }
+            .nghia .phu { font-size: .8125rem; }
+            .hang-dich .o-dich, .hang-dich .dau > * { padding-left: .4rem; padding-right: .3rem; }
+            .bang-cap button { font-size: .9375rem; }
+        }
+
+        @media (max-width: 340px) {
+            .hang-dich b { font-size: .875rem; }
+            .zic-zac button { flex-direction: column; align-items: flex-start; gap: 0; }
+            .zic-zac .thu-tu { min-width: 0; line-height: 1.2; }
         }
     </style>
 </head>
@@ -370,6 +529,7 @@
         <h1>Bảng Hóa Lộc từ đâu ra?</h1>
         <p>Khẩu quyết ghép mỗi can với một sao hóa Lộc. Trang này đi từ chín số của Lạc Thư, qua bảy bước nhỏ, để ra đúng mười cặp đó.</p>
         <p>Chọn một can để theo dõi. Ô của can đó được tô kín ở mọi bước bên dưới. Bạn cũng có thể bấm thẳng vào một ô trong các bàn, dãy số và bảng tra.</p>
+        <p>Đã biết phần này? Xem tiếp <a href="#hoa-quyen">Hóa Lộc sinh ra Hóa Quyền thế nào</a>.</p>
         <div class="khau-quyet" id="khau-quyet" role="group" aria-label="Chọn can để theo dõi"></div>
     </header>
 
@@ -386,25 +546,130 @@
         <div class="ghi-chu">
             <p id="so-cach"></p>
             <p>Đây là một cách dựng lại cho ra đúng bảng, chưa phải bằng chứng người xưa đã làm như vậy.</p>
-            <p><a href="./">Lập lá số tử vi của bạn</a></p>
         </div>
     </section>
+
+    <div id="hoa-quyen">
+        <header class="mo-phan">
+            <h2>Từ Hóa Lộc sinh ra Hóa Quyền</h2>
+            <p>Mỗi can có một sao hóa Lộc và một sao hóa Quyền. Đã có bảng Hóa Lộc thì chỉ cần xếp mười sao đó thành một hàng rồi dịch một bước, ta được cả bảng Hóa Quyền.</p>
+        </header>
+
+        <section class="buoc" id="buoc-8">
+            <div>
+                <h2>Bước 8: Ghép mười sao thành năm cặp</h2>
+                <p>Trên bàn của bước 7, hai sao hóa Lộc ở hai cung đối nhau là một cặp. Hai can của chúng cũng thuộc hai quẻ đối nhau.</p>
+                <p>Hai sao trong cặp luôn lùi cùng một số cung: một sao đếm từ Tử Vi ở Dần, sao kia đếm từ Thất Sát ở Thân.</p>
+                <div id="bang-cap"></div>
+                <p class="theo-doi"></p>
+            </div>
+            <div class="ban" id="ban-cap" role="group" aria-label="Năm cặp sao ở các cung đối nhau"></div>
+        </section>
+
+        <section class="buoc" id="buoc-9">
+            <div>
+                <h2>Bước 9: Nối năm cặp thành một hàng</h2>
+                <p>Vẫn là bảng ở bước 8. Năm cặp đã xếp theo thứ tự quẻ ở bảng nạp giáp: Càn Khôn, Cấn Đoài, Khảm Ly, Chấn Tốn. Càn và Khôn có hai cặp, nên một cặp đứng đầu và một cặp đứng cuối.</p>
+                <p>Bắt đầu từ Thiên Lương, đi theo mũi tên: qua hết một cặp thì xuống dòng dưới và đi ngược chiều lại. Các can hiện ra gần đúng thứ tự quen thuộc, chỉ có Nhâm lên đầu và Giáp xuống cuối.</p>
+                <p class="theo-doi"></p>
+            </div>
+            <div class="zic-zac" id="zic-zac" role="group" aria-label="Mười sao theo đường gấp khúc"></div>
+        </section>
+
+        <section class="buoc" id="buoc-10">
+            <div>
+                <h2>Bước 10: Dịch một bước thành Hóa Quyền</h2>
+                <p>Sao hóa Lộc của can đứng trước trở thành sao hóa Quyền của can đứng ngay sau. Nhâm đứng đầu, không có can nào trước nó, nên lấy Tử Vi.</p>
+                <div class="cong-thuc" role="math" aria-label="Quyền thứ i là Tử Vi nếu i bằng 1, là Lộc thứ i trừ 1 nếu i lớn hơn 1">
+                    <span>Quyền<sub><i>i</i></sub> =</span>
+                    <svg class="thap" viewBox="0 0 12 84" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 2C5 2 6 8 6 14V32C6 38 5 42 1 42C5 42 6 46 6 52V70C6 76 5 82 11 82"/></svg>
+                    <span class="nhanh"><span>Tử Vi</span><span>nếu <i>i</i> = 1</span><span>Lộc<sub><i>i</i> − 1</sub></span><span>nếu <i>i</i> &gt; 1</span></span>
+                </div>
+                <p class="theo-doi"></p>
+                <p class="vi-sao"><b>Vì sao là Tử Vi?</b> Mười sao hóa Lộc có năm sao hệ Tử Vi và năm sao hệ Thất Sát. Khi dịch, Liêm Trinh của hệ Tử Vi rơi khỏi cuối hàng. Đưa Tử Vi vào đầu thì hai hệ vẫn năm và năm. Tử Vi là sao vua, cũng hợp với chữ Quyền. Đây mới là giả thuyết.</p>
+            </div>
+            <div class="hang-dich" id="hang-dich" role="group" aria-label="Lộc của can trước thành Quyền của can sau"></div>
+            <div class="ghi-chu">
+                <p id="so-cach-quyen"></p>
+                <p>Việc đặt cặp Nhâm Ất lên đầu và đi từ Thiên Lương được chọn vì cho ra đúng bảng. Chưa có bằng chứng người xưa đã làm như vậy.</p>
+            </div>
+        </section>
+
+        <header class="mo-phan" id="tuan-hoan">
+            <h2>Lộc sinh Quyền, Quyền sinh Lộc</h2>
+            <p>Lộc và Quyền là hai trạng thái kế tiếp nhau trong một quá trình vận động không dừng.</p>
+        </header>
+
+        <section class="buoc">
+            <div>
+                <p><b>Hóa Lộc (<span lang="zh-Hant">化祿</span>)</b> là lúc giá trị hình thành: thu nhận lợi ích và tích lũy nguồn lực.</p>
+                <p><b>Hóa Quyền (<span lang="zh-Hant">化權</span>)</b> là lúc nguồn lực đã có chuyển thành năng lực chủ động tác động và chi phối hoàn cảnh.</p>
+                <p><b>Lộc sinh Quyền:</b> có nguồn lực thì có khả năng làm chủ và chi phối.</p>
+                <p><b>Quyền sinh Lộc:</b> dùng khả năng đó để tạo ra giá trị mới.</p>
+                <p class="chuoi"><span>Lộc<sub>1</sub> →</span> <span>Quyền<sub>1</sub> →</span> <span>Lộc<sub>2</sub> →</span> <span>Quyền<sub>2</sub> →</span> <span>Lộc<sub>3</sub> → …</span></p>
+            </div>
+            <div class="vong" id="vong" role="group" aria-label="Vòng tuần hoàn của Lộc và Quyền"></div>
+        </section>
+
+        <section class="buoc" id="y-nghia">
+            <div>
+                <h2>Thấy ngay trong bảng an sao</h2>
+                <p><b>Trong cùng một can, Quyền sinh Lộc.</b> Đó là mũi tên ngang.</p>
+                <p><b>Giữa hai can kế tiếp, Lộc sinh Quyền.</b> Đó là mũi tên chéo: cùng một sao đi từ cột Lộc xuống cột Quyền của dòng dưới.</p>
+                <p>Chữ nhỏ dưới tên sao là cách diễn giải, không phải lời trong khẩu quyết.</p>
+                <p class="theo-doi"></p>
+            </div>
+            <div class="hang-dich nghia" id="bang-nghia" role="group" aria-label="Ý nghĩa Quyền và Lộc của từng can"></div>
+        </section>
+
+        <section class="buoc hai-ban" id="doi-song">
+            <div>
+                <h2>Trong đời sống cũng vậy</h2>
+                <table class="doi-song">
+                    <thead><tr><th scope="col">Lĩnh vực</th><th scope="col">Lộc</th><th scope="col">Quyền</th><th scope="col">Lộc mới</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Kinh tế</th><td>Tài sản</td><td>Năng lực đầu tư</td><td>Lợi nhuận</td></tr>
+                        <tr><th scope="row">Tri thức</th><td>Kiến thức</td><td>Năng lực sáng tạo</td><td>Tri thức mới</td></tr>
+                        <tr><th scope="row">Chính trị</th><td>Sự ủng hộ</td><td>Quyền lãnh đạo</td><td>Sự tín nhiệm mới</td></tr>
+                        <tr><th scope="row">Xã hội</th><td>Quan hệ</td><td>Khả năng huy động</td><td>Cơ hội mới</td></tr>
+                        <tr><th scope="row">Công nghệ</th><td>Thành tựu kỹ thuật</td><td>Năng lực sản xuất</td><td>Sản phẩm mới</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="buoc" id="nhan-qua">
+            <div>
+                <h2>Lộc vừa là quả, vừa là nhân</h2>
+                <p>Lộc là quả của quá trình trước, đồng thời là nhân của quá trình sau. Quyền là khả năng biến nhân thành quả.</p>
+                <p>Lộc mà không sinh Quyền thì nguồn lực chỉ dừng ở tích lũy và thụ hưởng. Quyền mà không sinh Lộc thì năng lực hao dần mà không tạo ra giá trị mới.</p>
+                <p>Sự tuần hoàn này thuộc về nguyên lý. Riêng chuỗi an sao vẫn có điểm đầu là Tử Vi và điểm cuối là Liêm Trinh.</p>
+            </div>
+            <blockquote>
+                <p>Lộc là thành quả của Quyền.</p>
+                <p>Quyền là sự phát huy của Lộc.</p>
+                <p>Lộc sinh Quyền, Quyền sinh Lộc, tuần hoàn bất tức.</p>
+                <p lang="zh-Hant">祿生權，權生祿，循環不息。</p>
+            </blockquote>
+            <div class="ghi-chu"><p><a href="./">Lập lá số tử vi của bạn</a></p></div>
+        </section>
+    </div>
 </main>
 
 <script>
     // ---------- Dữ liệu ----------
-    // so: số Lạc Thư. sao: sao hóa Lộc theo khẩu quyết, chỉ dùng để đối chiếu
+    // so: số Lạc Thư. sao: sao hóa Lộc, quyen: sao hóa Quyền theo khẩu quyết, chỉ dùng để đối chiếu
     const CAN = [
-        {can: 'Giáp', que: 'Càn', so: 1, sao: 'Liêm Trinh'},
-        {can: 'Ất', que: 'Khôn', so: 9, sao: 'Thiên Cơ'},
-        {can: 'Bính', que: 'Cấn', so: 8, sao: 'Thiên Đồng'},
-        {can: 'Đinh', que: 'Đoài', so: 2, sao: 'Thái Âm'},
-        {can: 'Mậu', que: 'Khảm', so: 7, sao: 'Tham Lang'},
-        {can: 'Kỷ', que: 'Ly', so: 3, sao: 'Vũ Khúc'},
-        {can: 'Canh', que: 'Chấn', so: 4, sao: 'Thái Dương'},
-        {can: 'Tân', que: 'Tốn', so: 6, sao: 'Cự Môn'},
-        {can: 'Nhâm', que: 'Càn', so: 1, sao: 'Thiên Lương'},
-        {can: 'Quý', que: 'Khôn', so: 9, sao: 'Phá Quân'},
+        {can: 'Giáp', quyen: 'Phá Quân', que: 'Càn', so: 1, sao: 'Liêm Trinh'},
+        {can: 'Ất', quyen: 'Thiên Lương', que: 'Khôn', so: 9, sao: 'Thiên Cơ'},
+        {can: 'Bính', quyen: 'Thiên Cơ', que: 'Cấn', so: 8, sao: 'Thiên Đồng'},
+        {can: 'Đinh', quyen: 'Thiên Đồng', que: 'Đoài', so: 2, sao: 'Thái Âm'},
+        {can: 'Mậu', quyen: 'Thái Âm', que: 'Khảm', so: 7, sao: 'Tham Lang'},
+        {can: 'Kỷ', quyen: 'Tham Lang', que: 'Ly', so: 3, sao: 'Vũ Khúc'},
+        {can: 'Canh', quyen: 'Vũ Khúc', que: 'Chấn', so: 4, sao: 'Thái Dương'},
+        {can: 'Tân', quyen: 'Thái Dương', que: 'Tốn', so: 6, sao: 'Cự Môn'},
+        {can: 'Nhâm', quyen: 'Tử Vi', que: 'Càn', so: 1, sao: 'Thiên Lương'},
+        {can: 'Quý', quyen: 'Cự Môn', que: 'Khôn', so: 9, sao: 'Phá Quân'},
     ];
     const QUE = ['Càn', 'Đoài', 'Ly', 'Chấn', 'Tốn', 'Khảm', 'Cấn', 'Khôn']; // theo số Tiên Thiên 1..8
     const LAC_THU = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
@@ -711,7 +976,7 @@
         theoDoi(cacCan.includes(chon) ? chon : cacCan[0]);
     };
     document.querySelectorAll('.hang-so [data-so]').forEach(nut => nut.addEventListener('click', () => theoDoiNhom(c => c.so === +nut.dataset.so)));
-    document.querySelectorAll('.bang-tra').forEach(bang => bang.addEventListener('click', e => {
+    document.querySelectorAll('#cac-buoc .bang-tra').forEach(bang => bang.addEventListener('click', e => {
         const o = e.target.closest('[data-que]'), nut = e.target.closest('[data-can]');
         if (nut) theoDoi(nut.dataset.can);
         else if (o) theoDoiNhom(c => c.que === o.dataset.que);
@@ -734,6 +999,112 @@
             hienCau(loi, CAN.indexOf(c));
             (buoc.truoc ? [buoc.truoc, buoc.ban] : [buoc.ban]).forEach((trangThai, i) => ban[i].ve(trangThai, chon));
         }
+        theoDoiQuyen(c);
+    }
+
+    // ---------- Từ Hóa Lộc sang Hóa Quyền ----------
+    const canCuaSao = ten => CAN.find(c => c.sao === ten);
+    // Hai sao cùng cặp lùi cùng số cung, một từ Tử Vi, một từ Thất Sát. Thất Sát cách Thiên Phủ 6 cung
+    // Thứ tự các cặp theo quẻ ở bảng nạp giáp, cặp thứ hai của Càn và Khôn xuống cuối
+    const CAP = [1, 5, 4, 3, 8].map(lui => ({
+        lui,
+        tuVi: canCuaSao(HE_TU_VI.find(([, soCung]) => soCung === lui)[0]),
+        thatSat: canCuaSao(HE_THIEN_PHU.find(([, soCung]) => (18 - soCung) % 12 === lui)[0]),
+    }));
+    // Đường gấp khúc: cặp đầu đi từ hệ này sang hệ kia, cặp sau đi ngược lại
+    const noiHang = (cacCap, tuTuVi) => cacCap.flatMap(({tuVi, thatSat}, i) => (i % 2 === 0) === tuTuVi ? [tuVi, thatSat] : [thatSat, tuVi]);
+    const HANG = noiHang(CAP, false);
+    const quyenO = (hang, i) => i ? hang[i - 1].sao : 'Tử Vi';
+    const hoanVi = ds => ds.length < 2 ? [ds] : ds.flatMap((dau, i) => hoanVi(ds.filter((_, k) => k !== i)).map(sau => [dau, ...sau]));
+    const CAC_HANG = hoanVi(CAP).flatMap(cacCap => [true, false].map(tuTuVi => noiHang(cacCap, tuTuVi)));
+    const soHangKhop = CAC_HANG.filter(hang => hang.every((c, i) => quyenO(hang, i) === c.quyen)).length;
+
+    const capCua = c => CAP.find(cap => cap.tuVi === c || cap.thatSat === c);
+    const banCap = c => capCua(c).tuVi === c ? capCua(c).thatSat : capCua(c).tuVi;
+    const NGHIA = { // can: [Quyền, Lộc]
+        Nhâm: ['Thống lĩnh', 'Bảo hộ'], Ất: ['Kinh nghiệm', 'Giải pháp'], Bính: ['Trí tuệ', 'Tiện nghi'], Đinh: ['Điều hòa', 'Tích lũy nguồn lực'],
+        Mậu: ['Làm chủ nguồn lực', 'Thu nhận cơ hội'], Kỷ: ['Khai thác cơ hội', 'Thu được tài sản'],
+        Canh: ['Chi phối tài sản', 'Gia tăng ảnh hưởng'], Tân: ['Vận dụng ảnh hưởng', 'Tạo giá trị từ ngôn luận'],
+        Quý: ['Phản biện', 'Cải cách'], Giáp: ['Cải tổ', 'Trật tự mới'],
+    };
+
+    const nutCap = c => `<td><button type="button" data-can="${c.can}"><b>${c.sao}</b><span>${c.can}, quẻ ${c.que}</span></button></td>`;
+    $('bang-cap').innerHTML = `
+        <table class="bang-tra bang-cap" aria-label="Năm cặp sao">
+            <thead><tr><th scope="col">Hệ Tử Vi</th><th scope="col">Hệ Thất Sát</th><th scope="col">Lùi</th></tr></thead>
+            ${CAP.map(({lui, tuVi, thatSat}) => `<tr>${nutCap(tuVi)}${nutCap(thatSat)}<td class="so-lui">${lui}</td></tr>`).join('')}
+        </table>`;
+
+    // Mỗi cặp một dòng như bảng bước 8. Cột 1 hệ Tử Vi, cột 3 hệ Thất Sát, cột 2 và các dòng lẻ là khe cho đường gấp khúc
+    const doanNgang = (dong, sangTrai) => `<svg class="ngang" style="grid-area:${dong}/2" viewBox="0 0 44 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path ${sangTrai ? 'transform="rotate(180 22 10)" ' : ''}d="M0 10h40M31 2l9 8-9 8"/></svg>`;
+    const doanDoc = (dong, cot) => `<svg class="doc" style="grid-area:${dong}/${cot}" viewBox="0 0 20 26" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M10 0v22M2 13l8 9 8-9"/></svg>`;
+    const cotCua = c => capCua(c).tuVi === c ? 1 : 3;
+    $('zic-zac').innerHTML = '<div class="dau" style="grid-area:1/1">Hệ Tử Vi</div><div class="dau" style="grid-area:1/3">Hệ Thất Sát</div><div class="dau" style="grid-area:1/4">Lùi</div>'
+        + HANG.map((c, i) => {
+            const dong = Math.floor(i / 2) * 2 + 2, cot = cotCua(c);
+            const doan = i === 9 ? '' : i % 2 ? doanDoc(dong + 1, cot) : doanNgang(dong, cot === 3);
+            return `<button type="button" data-can="${c.can}" style="grid-area:${dong}/${cot}" aria-label="Thứ ${i + 1}: ${c.sao}, can ${c.can}">
+                <span class="thu-tu">${i + 1}</span><span><b>${c.sao}</b><span class="phu">${c.can}, quẻ ${c.que}</span></span></button>${doan}`;
+        }).join('') + CAP.map(({lui}, i) => `<span class="so-lui" style="grid-area:${i * 2 + 2}/4">${lui}</span>`).join('');
+
+    $('hang-dich').innerHTML = `<div class="dau"><span>Can</span><span>Hóa Lộc</span><span></span><span>Hóa Quyền</span></div>
+        <div class="goc-dich"><span></span><span class="o-dich loc"><b>Tử Vi</b></span><span class="chu-thich">thêm vào đầu</span></div>`
+        + HANG.map((c, i) => `<button type="button" data-can="${c.can}" aria-label="Can ${c.can}: Hóa Lộc ${c.sao}, Hóa Quyền ${quyenO(HANG, i)}">
+            <span class="o-dich can-dich">${c.can}</span><span class="o-dich loc"><b>${c.sao}</b></span>
+            <span class="cheo"><svg viewBox="0 0 40 42" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 4L36 37M24 37H36V25"/></svg></span>
+            <span class="o-dich"><b>${quyenO(HANG, i)}</b></span></button>`).join('');
+
+    // Mũi tên ngang: Quyền sinh Lộc trong cùng can. Mũi tên chéo: Lộc sinh Quyền ở can kế tiếp
+    $('bang-nghia').innerHTML = '<div class="dau"><span>Can</span><span>Hóa Quyền</span><span></span><span>Hóa Lộc</span></div>'
+        + HANG.map((c, i) => {
+            const o = (sao, k, lop) => `<span class="o-dich ${lop}"><b>${sao}</b><span class="phu">${NGHIA[c.can][k]}</span></span>`;
+            return `<button type="button" data-can="${c.can}"><span class="o-dich can-dich">${c.can}</span>${o(quyenO(HANG, i), 0, 'quyen')}
+                <span class="noi"><svg class="ngang" viewBox="0 0 40 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 8h32M27 1l8 7-8 7"/></svg>${i === 9 ? '' :
+                '<svg class="cheo-lui" viewBox="0 0 40 42" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true"><path d="M37 4L4 37M16 37H4V25"/></svg>'}</span>
+                ${o(c.sao, 1, 'loc')}</button>`;
+        }).join('');
+
+    // Vòng tuần hoàn đi theo chiều kim đồng hồ, bắt đầu từ góc trên bên trái
+    $('vong').innerHTML = [['1/1', 'Hóa Lộc', 'Hình thành giá trị'], ['1/3', '', 'Tích lũy nguồn lực'], ['3/3', 'Hóa Quyền', 'Hình thành năng lực'], ['3/1', '', 'Vận dụng và khai thác']].map(([o, ten, noi]) =>
+        `<div class="${ten ? 'chinh' : ''}" style="grid-area:${o}">${ten ? `<b>${ten}</b>` : ''}<span>${noi}</span></div>`).join('')
+        + [['1/2', 0], ['2/3', 90], ['3/2', 180], ['2/1', -90]].map(([o, goc]) =>
+            `<svg style="grid-area:${o}" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path transform="rotate(${goc} 20 20)" d="M2 20h34M26 11l10 9-10 9"/></svg>`).join('');
+
+    const loiQuyen = [
+        c => `${c.sao} ở ${saoCua(c.sao).cung}, đối diện là ${banCap(c).sao} ở ${saoCua(banCap(c).sao).cung}. Cả hai cùng lùi ${capCua(c).lui} cung.`,
+        c => HANG.indexOf(c) ? `${c.sao} của can ${c.can} đứng thứ ${HANG.indexOf(c) + 1}, ngay sau ${HANG[HANG.indexOf(c) - 1].sao}.` : `${c.sao} của can ${c.can} đứng đầu hàng.`,
+        c => `Ngay trước ${c.sao} là ${quyenO(HANG, HANG.indexOf(c))}, nên năm ${c.can} thì ${quyenO(HANG, HANG.indexOf(c))} hóa Quyền.`,
+        c => {
+            const i = HANG.indexOf(c), sau = HANG[i + 1];
+            return `Trong can ${c.can}, Quyền ${quyenO(HANG, i)} sinh Lộc ${c.sao}. ` + (sau ? `Sang can ${sau.can}, chính ${c.sao} lại thành Quyền.` : `${c.can} đứng cuối hàng, nên chuỗi an sao dừng ở đây.`);
+        },
+    ].map((cau, i) => {
+        const loi = document.querySelector(`#${['buoc-8', 'buoc-9', 'buoc-10', 'y-nghia'][i]} .theo-doi`);
+        chongCau(loi, CAN.map(cau));
+        return loi;
+    });
+    $('hoa-quyen').addEventListener('click', e => {
+        const nut = e.target.closest('[data-can]');
+        if (nut) theoDoi(nut.dataset.can);
+    });
+    const bangCapSao = new Ban($('ban-cap'), theoDoi);
+
+    function theoDoiQuyen(c) {
+        const cap = capCua(c), ban = banCap(c);
+        bangCapSao.ve({pha: 'ket'}, c.can);
+        bangCapSao.cacO.find(o => o.c === ban).o.classList.add('cung-cap');
+        bangCapSao.goc.classList.add('gon');
+        bangCapSao.tam.className = 'tam cap';
+        bangCapSao.tam.innerHTML = `<b>${cap.tuVi.sao}</b><b>${cap.thatSat.sao}</b>cùng lùi ${cap.lui} cung`;
+        document.querySelectorAll('#hoa-quyen [data-can]').forEach(nut => {
+            nut.classList.toggle('dang-chon', nut.dataset.can === c.can);
+            nut.setAttribute('aria-pressed', nut.dataset.can === c.can);
+        });
+        document.querySelectorAll('.bang-cap [data-can]').forEach(nut => nut.classList.toggle('cung-cap', nut.dataset.can === ban.can));
+        // Ô Lộc đầu tiên là Tử Vi, nên ô thứ i chính là sao đứng ngay trước can thứ i
+        document.querySelectorAll('#hang-dich .loc').forEach((o, i) => o.classList.toggle('nguon', i === HANG.indexOf(c)));
+        document.querySelectorAll('#bang-nghia .quyen').forEach((o, i) => o.classList.toggle('tiep', i === HANG.indexOf(c) + 1));
+        loiQuyen.forEach(loi => hienCau(loi, CAN.indexOf(c)));
     }
 
     const banThu = new Ban($('ban-thu'), () => {});
@@ -751,6 +1122,7 @@
     }
 
     $('so-cach').textContent = `Thử cả ${CAC_CACH.length} cách xoay, lật và đổi chỗ can, chỉ có ${CAC_CACH.filter(cach => soKhop(cach) === 10).length} cách khớp đủ mười can.`;
+    $('so-cach-quyen').textContent = `Thử cả ${CAC_HANG.length} cách xếp năm cặp và chọn phía bắt đầu, chỉ có ${soHangKhop} cách cho đúng Hóa Quyền của cả mười can.`;
     theoDoi(chon);
     thuDoi(DOI[0]);
 </script>
