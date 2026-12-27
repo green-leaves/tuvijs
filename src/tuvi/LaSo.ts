@@ -869,7 +869,7 @@ export class LaSo {
                 saoHoa = [ChinhTinh.Vũ_Khúc, ChinhTinh.Tham_Lang, ChinhTinh.Thiên_Lương, PhuTinh.Văn_Khúc];
                 break;
             case Can.Canh:
-                saoHoa = [ChinhTinh.Thái_Dương, ChinhTinh.Vũ_Khúc, ChinhTinh.Thiên_Đồng, ChinhTinh.Thái_Âm];
+                saoHoa = [ChinhTinh.Thái_Dương, ChinhTinh.Vũ_Khúc, ChinhTinh.Thái_Âm, ChinhTinh.Thiên_Đồng];
                 break;
             case Can.Tân:
                 saoHoa = [ChinhTinh.Cự_Môn, ChinhTinh.Thái_Dương, PhuTinh.Văn_Khúc, PhuTinh.Văn_Xương];

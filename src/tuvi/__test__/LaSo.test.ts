@@ -249,6 +249,20 @@ test('Khởi tạo lá số', () => {
     expect(laso3.getCungVi(Chi.Mão).phuTinh).toContain(PhuTinh.Thiên_Phúc);
 });
 
+test('Can Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thái Âm Khoa, Thiên Đồng Kỵ', () => {
+    let laso = LaSo.new('1990-06-15 10:00:00', GioiTinh.Nam);
+    expect(laso.amLich.nam.can).toBe(Can.Canh);
+    expect(laso.timSao(ChinhTinh.Thái_Dương).phuTinh).toContain(PhuTinh.Hóa_Lộc);
+    expect(laso.timSao(ChinhTinh.Vũ_Khúc).phuTinh).toContain(PhuTinh.Hóa_Quyền);
+    expect(laso.timSao(ChinhTinh.Thái_Âm).phuTinh).toContain(PhuTinh.Hóa_Khoa);
+    expect(laso.timSao(ChinhTinh.Thiên_Đồng).phuTinh).toContain(PhuTinh.Hóa_Kỵ);
+
+    // Phi tinh của cung mang can Canh dùng cùng một bảng
+    let cungCanh = laso.cungList.filter(cung => cung.can === Can.Canh)[0];
+    expect(cungCanh.tuHoaPhiTinh[2]).toBe(laso.timSao(ChinhTinh.Thái_Âm).cungChuc);
+    expect(cungCanh.tuHoaPhiTinh[3]).toBe(laso.timSao(ChinhTinh.Thiên_Đồng).cungChuc);
+});
+
 test('Khởi tạo lá số bằng lịch âm', () => {
     console.time("Khởi tạo lá số bằng lịch âm");
     let laso = LaSo.new('1891-06-06 06:00', GioiTinh.Nam, AmDuong.Âm);
