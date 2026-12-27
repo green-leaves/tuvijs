@@ -156,6 +156,36 @@
             padding-bottom: 12px;
         }
 
+        /*
+         * Sao được Tứ Hóa và dòng "Hóa ..." trong cùng cung có chung một màu nền.
+         */
+        .hoa {
+            padding: 0 3px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .phu-tinh .hoa {
+            margin: 0 -3px;
+        }
+
+        .hoa-loc { background: #047857; }
+        .hoa-quyen { background: #b91c1c; }
+        .hoa-khoa { background: #1d4ed8; }
+        /* Viền theo màu chữ: không thấy trên nền trắng, nhưng tách nền đen khỏi trang khi dùng tiện ích nền tối */
+        .hoa-ky { background: #000; box-shadow: 0 0 0 1px currentColor; }
+
+        /* Xương, Khúc, Tả, Hữu khi hóa vẫn giữ chữ xanh của nhóm, nhạt hơn để đọc được trên nền đậm, thêm viền xanh */
+        .hoa-phu-tinh {
+            color: #6ee7b7;
+            box-shadow: inset 0 0 0 1px #059669;
+        }
+
+        .chu-loc { color: #047857; }
+        .chu-quyen { color: #b91c1c; }
+        .chu-khoa { color: #1d4ed8; }
+
         /* Nằm sát trên hàng can chi ở đáy cung */
         .tuan-triet {
             display: flex;
@@ -254,6 +284,14 @@
             #laso .px-2 {
                 padding-left: 3px;
                 padding-right: 3px;
+            }
+
+            #laso .hoa {
+                padding: 0 2px;
+            }
+
+            #laso .phu-tinh .hoa {
+                margin: 0 -2px;
             }
 
             #laso .phu-tinh .float-left,
@@ -463,7 +501,7 @@
                                                 <template x-for="chinhTinh in matrix[row - 1][col - 1].chinhTinh"
                                                           :key="chinhTinh.name">
                                                     <!-- Dấu cách không ngắt, để chỉ xuống dòng giữa hai sao, không ngắt giữa tên một sao -->
-                                                    <span class="" x-html="chinhTinh.name.replace(/ /g, '\u00a0') + ' '"></span>
+                                                    <span><span :class="lopCuaSao(laso, chinhTinh)" x-html="chinhTinh.name.replace(/ /g, '\u00a0')"></span> </span>
                                                 </template>
                                                 <template x-if="matrix[row - 1][col - 1].chinhTinh.length == 0">
                                                     <span class="" x-html="'&nbsp;'"></span>
@@ -474,26 +512,28 @@
                                             <div class="float-left">
                                                 <template x-for="catTinh in matrix[row - 1][col - 1].phuTinhTot.filter(sao => !laTuanTriet(sao))">
                                                     <div>
-                                                        <span :class="setPhuTinhClass(catTinh)"
+                                                        <span :class="lopCuaSao(laso, catTinh)"
                                                               x-html="catTinh.name"></span>
                                                     </div>
                                                 </template>
                                             </div>
                                             <div class="float-right">
                                                 <template x-for="satTinh in matrix[row - 1][col - 1].phuTinhXau">
-                                                    <div :class="setPhuTinhClass(satTinh)" x-html="satTinh.name"></div>
+                                                    <div>
+                                                        <span :class="lopCuaSao(laso, satTinh)" x-html="satTinh.name"></span>
+                                                    </div>
                                                 </template>
                                             </div>
                                         </div>
 
                                         <div id="tu-hoa-phi-tinh" x-show="tuhoa" class="clearfix phu-tinh text-sm mb-5 flex justify-between px-2">
-                                            <div class="text-green-600">
+                                            <div class="chu-loc">
                                                 <span x-html="'Lộc   - ' + matrix[row - 1][col - 1].tuHoaPhiTinh[0].name"></span>
                                             </div>
-                                            <div class="text-red-600">
+                                            <div class="chu-quyen">
                                                 <span x-html="'Quyền - ' + matrix[row - 1][col - 1].tuHoaPhiTinh[1].name"></span>
                                             </div>
-                                            <div class="text-yellow-600">
+                                            <div class="chu-khoa">
                                                 <span x-html="'Khoa  - ' + matrix[row - 1][col - 1].tuHoaPhiTinh[2].name"></span>
                                             </div>
                                             <div>
@@ -641,10 +681,6 @@
             if (sao.group.val === 'Lục Sát') {
                 return 'font-bold text-red-600';
             }
-            if (sao.group.val === 'Tứ Hóa') {
-                return 'font-bold text-yellow-600';
-            }
-
             if (sao.group.val === 'Tam Minh') {
                 return 'font-bold text-pink-600';
             }
@@ -656,6 +692,22 @@
         if (sao.name === "Lộc Tồn") {
             return 'font-bold text-yellow-800';
         }
+    }
+
+    const LOP_HOA = {
+        'Hóa Lộc': 'hoa hoa-loc',
+        'Hóa Quyền': 'hoa hoa-quyen',
+        'Hóa Khoa': 'hoa hoa-khoa',
+        'Hóa Kỵ': 'hoa hoa-ky',
+    };
+
+    // Sao được Tứ Hóa có nền theo màu của Hóa đó, riêng phụ tinh vẫn giữ chữ xanh. Các sao khác giữ màu theo nhóm
+    function lopCuaSao(laso, sao) {
+        const hoa = laso.timHoa(sao);
+        if (hoa && sao.group) {
+            return LOP_HOA[hoa.name] + ' hoa-phu-tinh';
+        }
+        return LOP_HOA[hoa ? hoa.name : sao.name] || setPhuTinhClass(sao);
     }
 
     function pad00(str) {
@@ -843,7 +895,7 @@
                 this.daChot = false;
             },
             async taoAnh() {
-                const anh = veLaSo(this.laso, {tuHoa: this.tuhoa, lopCuaSao: setPhuTinhClass});
+                const anh = veLaSo(this.laso, {tuHoa: this.tuhoa, lopCuaSao: sao => lopCuaSao(this.laso, sao)});
                 const blob = await new Promise(resolve => anh.toBlob(resolve, 'image/png'));
                 if (!blob) throw new Error('Canvas is empty');
 

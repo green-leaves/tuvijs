@@ -24,6 +24,8 @@ export declare class LaSo {
     getCungVi(chi: Chi): Cung;
     getCungChuc(cungChuc: CungChuc): Cung;
     timSao(sao: TinhDau): Cung;
+    /** Hóa mà sao này nhận theo can năm sinh, undefined nếu sao không hóa */
+    timHoa(sao: TinhDau): PhuTinh | undefined;
     static timCanCungDan(canNamSinh: Can): Can;
     static timCungMenh(thang: number, gio: number): Chi;
     get cungList(): Cung[];

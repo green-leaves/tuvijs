@@ -72,6 +72,13 @@ export class LaSo {
         return this.cungList.find(cung => cung.getTinhDau().includes(sao));
     }
 
+    /** Hóa mà sao này nhận theo can năm sinh, undefined nếu sao không hóa */
+    public timHoa(sao: TinhDau): PhuTinh | undefined {
+        // So theo giá trị và tên, vì trang web bọc lá số trong Proxy nên so sánh bằng === luôn sai
+        let saoHoa = this.timTuHoaTheoCan(Can.byValue(this.amLich.nam.can.value));
+        return PhuTinh.tuHoa[saoHoa.findIndex(saoDuocHoa => saoDuocHoa.name === sao.name)];
+    }
+
     // ==== Utils ====
     public static timCanCungDan(canNamSinh: Can) : Can {
         return Can.byValue((canNamSinh.value * 2 + 1) % 10) ;

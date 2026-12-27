@@ -17,11 +17,11 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
     const MAU = {
         'text-green-600': '#059669',
         'text-red-600': '#dc2626',
-        'text-yellow-600': '#d97706',
         'text-yellow-800': '#92400e',
         'text-pink-600': '#db2777',
     };
-    const TU_HOA = [['Lộc', '#059669'], ['Quyền', '#dc2626'], ['Khoa', '#d97706'], ['Kỵ', '#000000']];
+    const TU_HOA = [['Lộc', '#047857'], ['Quyền', '#b91c1c'], ['Khoa', '#1d4ed8'], ['Kỵ', '#000000']];
+    const NEN_HOA = {'hoa-loc': '#047857', 'hoa-quyen': '#b91c1c', 'hoa-khoa': '#1d4ed8', 'hoa-ky': '#000000'};
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -38,17 +38,38 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
         ctx.fillText(text, x, y);
     };
 
-    const docSao = sao => {
+    const docSao = (sao, dam = false) => {
         const lop = (lopCuaSao(sao) || '').split(' ');
-        const font = chu(lop.includes('font-bold'));
+        const nenHoa = NEN_HOA[lop.find(l => NEN_HOA[l])];
+        const vienHoa = lop.includes('hoa-phu-tinh') && '#059669';
+        const font = chu(dam || Boolean(nenHoa) || lop.includes('font-bold'));
         return {
             ten: sao.name,
             font,
-            mau: MAU[lop.find(l => MAU[l])] || '#000000',
+            mau: vienHoa ? '#6ee7b7' : nenHoa ? '#ffffff' : MAU[lop.find(l => MAU[l])] || '#000000',
+            nenHoa,
+            vienHoa,
             nen: lop.includes('bg-gray-200'),
             rong: doRong(sao.name, font),
         };
     };
+    // Viết tên sao từ mép trái x, sao được Tứ Hóa có nền màu nhô ra hai bên chữ
+    const vietSao = (sao, x, y) => {
+        if (sao.nenHoa) {
+            ctx.fillStyle = sao.nenHoa;
+            ctx.fillRect(x - 4, y - 11, sao.rong + 8, 21);
+        }
+        if (sao.vienHoa) {
+            ctx.save();
+            ctx.strokeStyle = sao.vienHoa;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x - 3.25, y - 10.25, sao.rong + 6.5, 19.5);
+            ctx.restore();
+        }
+        viet(sao.ten, x, y, sao);
+    };
+    const CACH_CHINH_TINH = 12;
+    const rongHang = ds => ds.reduce((tong, sao) => tong + sao.rong, CACH_CHINH_TINH * Math.max(0, ds.length - 1));
     const rongNhat = ds => Math.max(0, ...ds.map(sao => sao.rong));
 
     // Vị trí 12 cung trên bảng 4x4
@@ -58,15 +79,15 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
     bang.forEach((hang, h) => hang.forEach((chi, c) => {
         if (chi) {
             const cung = laso.getCungVi(chi);
-            const catTinh = cung.phuTinhTot.map(docSao);
+            const catTinh = cung.phuTinhTot.map(sao => docSao(sao));
             const tot = catTinh.filter(sao => !sao.nen);
             const tuanTriet = catTinh.filter(sao => sao.nen);
-            const xau = cung.phuTinhXau.map(docSao);
+            const xau = cung.phuTinhXau.map(sao => docSao(sao));
             const ten = cung.cungChuc.name + (cung.cungThan ? ' (Thân)' : '');
-            const chinhTinh = cung.chinhTinh.map(sao => sao.name).join(' ');
+            const chinhTinh = cung.chinhTinh.map(sao => docSao(sao, true));
             cacCung.push({
                 h, c, cung, tot, xau, tuanTriet, ten, chinhTinh,
-                rong: DEM * 2 + Math.max(doRong(ten, chu(true)), doRong(chinhTinh, chu(true)),
+                rong: DEM * 2 + Math.max(doRong(ten, chu(true)), rongHang(chinhTinh),
                     rongNhat(tot) + (xau.length ? 12 + rongNhat(xau) : 0)),
                 cao: 8 + DONG * (2 + Math.max(tot.length, xau.length) + (tuanTriet.length ? 1 : 0))
                     + (tuHoa ? 12 + DONG_TU_HOA * 4 : 0) + 8 + CHAN_CUNG,
@@ -109,7 +130,7 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
     ctx.lineWidth = 1;
 
     const vePhuTinh = (ds, x, y) => ds.forEach((sao, i) => {
-        viet(sao.ten, x, y + DONG * i + DONG / 2, sao);
+        vietSao(sao, x, y + DONG * i + DONG / 2);
     });
 
     // Tuần, Triệt nằm giữa, sát trên hàng can chi, cạnh nhau nếu cùng cung
@@ -131,7 +152,11 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
         ctx.strokeRect(x, y, rongCung, caoHang[h]);
 
         viet(ten, giua, y + 8 + DONG / 2, {font: chu(true), canh: 'center'});
-        viet(chinhTinh, giua, y + 8 + DONG * 1.5, {font: chu(true), canh: 'center'});
+        let xSao = giua - rongHang(chinhTinh) / 2;
+        chinhTinh.forEach(sao => {
+            vietSao(sao, xSao, y + 8 + DONG * 1.5);
+            xSao += sao.rong + CACH_CHINH_TINH;
+        });
 
         const yPhuTinh = y + 8 + DONG * 2;
         vePhuTinh(tot, x + DEM, yPhuTinh);

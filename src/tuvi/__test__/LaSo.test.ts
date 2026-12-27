@@ -263,6 +263,27 @@ test('Can Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thái Âm Khoa, Thiên �
     expect(cungCanh.tuHoaPhiTinh[3]).toBe(laso.timSao(ChinhTinh.Thiên_Đồng).cungChuc);
 });
 
+test('timHoa cho biết sao nào hóa gì theo can năm sinh', () => {
+    let canh = LaSo.new('1990-06-15 10:00:00', GioiTinh.Nam);
+    expect(canh.timHoa(ChinhTinh.Thái_Dương)).toBe(PhuTinh.Hóa_Lộc);
+    expect(canh.timHoa(ChinhTinh.Vũ_Khúc)).toBe(PhuTinh.Hóa_Quyền);
+    expect(canh.timHoa(ChinhTinh.Thái_Âm)).toBe(PhuTinh.Hóa_Khoa);
+    expect(canh.timHoa(ChinhTinh.Thiên_Đồng)).toBe(PhuTinh.Hóa_Kỵ);
+    expect(canh.timHoa(ChinhTinh.Tử_Vi)).toBeUndefined();
+    expect(canh.timHoa(PhuTinh.Văn_Xương)).toBeUndefined();
+
+    // Phụ tinh cũng có thể hóa
+    let tan = LaSo.new('1991-06-15 10:00:00', GioiTinh.Nam);
+    expect(tan.timHoa(PhuTinh.Văn_Khúc)).toBe(PhuTinh.Hóa_Khoa);
+    expect(tan.timHoa(PhuTinh.Văn_Xương)).toBe(PhuTinh.Hóa_Kỵ);
+
+    // Alpine trên trang web bọc lá số và mọi thứ bên trong bằng Proxy, nên không so sánh được bằng ===
+    const boc = (o: any): any => o !== null && typeof o === 'object'
+        ? new Proxy(o, {get: (goc, ten, nhan) => boc(Reflect.get(goc, ten, nhan))}) : o;
+    expect(boc(canh).timHoa(boc(ChinhTinh.Thái_Âm)).name).toBe('Hóa Khoa');
+    expect(boc(canh).timHoa(boc(ChinhTinh.Tử_Vi))).toBeUndefined();
+});
+
 test('Khởi tạo lá số bằng lịch âm', () => {
     console.time("Khởi tạo lá số bằng lịch âm");
     let laso = LaSo.new('1891-06-06 06:00', GioiTinh.Nam, AmDuong.Âm);
