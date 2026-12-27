@@ -41,14 +41,12 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
     const docSao = (sao, dam = false) => {
         const lop = (lopCuaSao(sao) || '').split(' ');
         const nenHoa = NEN_HOA[lop.find(l => NEN_HOA[l])];
-        const vienHoa = lop.includes('hoa-phu-tinh') && '#059669';
         const font = chu(dam || Boolean(nenHoa) || lop.includes('font-bold'));
         return {
             ten: sao.name,
             font,
-            mau: vienHoa ? '#6ee7b7' : nenHoa ? '#ffffff' : MAU[lop.find(l => MAU[l])] || '#000000',
+            mau: lop.includes('hoa-phu-tinh') ? '#6ee7b7' : nenHoa ? '#ffffff' : MAU[lop.find(l => MAU[l])] || '#000000',
             nenHoa,
-            vienHoa,
             nen: lop.includes('bg-gray-200'),
             rong: doRong(sao.name, font),
         };
@@ -58,13 +56,6 @@ function veLaSo(laso, {tuHoa = false, lopCuaSao}) {
         if (sao.nenHoa) {
             ctx.fillStyle = sao.nenHoa;
             ctx.fillRect(x - 4, y - 11, sao.rong + 8, 21);
-        }
-        if (sao.vienHoa) {
-            ctx.save();
-            ctx.strokeStyle = sao.vienHoa;
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(x - 3.25, y - 10.25, sao.rong + 6.5, 19.5);
-            ctx.restore();
         }
         viet(sao.ten, x, y, sao);
     };

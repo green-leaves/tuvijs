@@ -176,10 +176,10 @@
         /* Viền theo màu chữ: không thấy trên nền trắng, nhưng tách nền đen khỏi trang khi dùng tiện ích nền tối */
         .hoa-ky { background: #000; box-shadow: 0 0 0 1px currentColor; }
 
-        /* Xương, Khúc, Tả, Hữu khi hóa vẫn giữ chữ xanh của nhóm, nhạt hơn để đọc được trên nền đậm, thêm viền xanh */
+        /* Xương, Khúc, Tả, Hữu khi hóa vẫn giữ chữ xanh của nhóm, nhạt hơn để đọc được trên nền đậm.
+           Không dùng color, vì viền của Hóa Kỵ lấy theo color và phải giống nhau ở mọi sao */
         .hoa-phu-tinh {
-            color: #6ee7b7;
-            box-shadow: inset 0 0 0 1px #059669;
+            -webkit-text-fill-color: #6ee7b7;
         }
 
         .chu-loc { color: #047857; }
